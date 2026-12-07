@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Onde a loja online perde o cliente | Luan Carvalho</title>
+<meta name="description" content="Painel com $sessoes sessões de uma loja online: conversão por mês, tipo de visitante, page value, bounce, saída e fonte de tráfego.">
+<meta name="theme-color" content="#ECEEE9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='16' width='6' height='12' fill='%2318202D'/%3E%3Crect x='13' y='9' width='6' height='19' fill='%23F2C230'/%3E%3Crect x='22' y='4' width='6' height='24' fill='%2318202D'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&display=swap">
+<style>
+/* Mesma família visual do portfólio (carvalhoo3.github.io): papel frio, tinta grafite,
+   cobalto para ação e marca-texto amarelo só no dado que importa.
+   Detalhe próprio deste painel: a faixa "de cada 100 sessões". */
+:root {
+  --papel: #ECEEE9;
+  --papel-2: #E1E5DE;
+  --folha: #F7F8F5;
+  --tinta: #18202D;
+  --grafite: #475163;
+  --linha: rgba(24, 32, 45, 0.16);
+  --linha-forte: rgba(24, 32, 45, 0.32);
+  --cobalto: #2B45D8;
+  --cobalto-escuro: #1F34AE;
+  --marca-texto: #F2C230;
+  --abaixo: #7D8696;
+
+  --fonte: "Schibsted Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --texto: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+  --pequeno: 0.875rem;
+  --mini: 0.8125rem;
+  --titulo: clamp(1.75rem, 1.3rem + 2vw, 2.75rem);
+  --display: clamp(2.25rem, 1.4rem + 3.6vw, 4.25rem);
+  --numero: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+
+  --margem: clamp(1rem, 0.5rem + 2.6vw, 3rem);
+  --largura: 78rem;
+  --espaco-secao: clamp(3.5rem, 2.5rem + 4vw, 6.5rem);
+  --raio: 6px;
+
+  --saida: cubic-bezier(0.16, 1, 0.3, 1);
+  --rapido: 180ms;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 4.5rem; }
+body {
+  margin: 0; background: var(--papel); color: var(--tinta);
+  font-family: var(--fonte); font-size: var(--texto); line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+/* números tabulares só onde os valores se alinham (nesta fonte a pontuação também fica larga) */
+td.num { font-variant-numeric: tabular-nums; }
+::selection { background: var(--marca-texto); color: var(--tinta); }
+a { color: var(--cobalto); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { color: var(--cobalto-escuro); text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--cobalto); outline-offset: 3px; border-radius: 2px; }
+h1, h2, h3 { margin: 0; line-height: 1.08; font-weight: 750; letter-spacing: -0.025em; text-wrap: balance; }
+p { margin: 0 0 1em; max-width: 64ch; text-wrap: pretty; }
+.pular { position: absolute; left: 1rem; top: -4rem; z-index: 30; background: var(--tinta); color: var(--papel); padding: 0.75rem 1rem; text-decoration: none; }
+.pular:focus { top: 1rem; color: var(--papel); }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Cabeçalho */
+.cabecalho {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+  padding: 0.4rem var(--margem);
+  background: color-mix(in srgb, var(--papel) 86%, transparent);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--linha);
+}
+.marca { display: inline-flex; align-items: center; gap: 0.55rem; min-height: 44px; color: var(--tinta); text-decoration: none; font-weight: 700; white-space: nowrap; }
+.marca:hover { color: var(--tinta); }
+.marca small { font-size: 1em; font-weight: 500; color: var(--grafite); }
+.cabecalho nav ul { display: flex; margin: 0; padding: 0; list-style: none; }
+.cabecalho nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.7rem; color: var(--tinta); text-decoration: none; font-size: var(--pequeno); font-weight: 550; }
+.cabecalho nav a:hover { color: var(--cobalto); text-decoration: underline; }
+.nav-secao { display: none; }
+@media (min-width: 52rem) { .nav-secao { display: list-item; } }
+@media (max-width: 24rem) { .marca small { display: none; } }
+
+.miolo { max-width: var(--largura); margin: 0 auto; padding: 0 var(--margem); }
+
+/* Topo */
+.topo { padding: clamp(2rem, 1.5rem + 3vw, 4rem) 0 0; }
+.sobrelinha { margin: 0 0 0.9rem; font-size: var(--pequeno); font-weight: 600; color: var(--grafite); }
+.topo h1 { font-size: var(--display); letter-spacing: -0.045em; line-height: 0.98; max-width: 20ch; margin-bottom: 1.1rem; }
+.lide { font-size: clamp(1.0625rem, 0.95rem + 0.6vw, 1.3125rem); line-height: 1.45; max-width: 52ch; }
+.grifo {
+  background: linear-gradient(transparent 58%, var(--marca-texto) 58%, var(--marca-texto) 92%, transparent 92%);
+  padding: 0 0.06em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+
+/* Assinatura: de cada 100 sessões */
+.cem { margin: 2.25rem 0 0; padding: clamp(1.25rem, 1rem + 1.5vw, 2rem); background: var(--folha); border: 1px solid var(--linha); border-radius: var(--raio); }
+.cem h2 { font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem); letter-spacing: -0.02em; margin-bottom: 1.1rem; }
+.faixa { display: flex; gap: 2px; height: 3.25rem; border-radius: 4px; overflow: hidden; transform-origin: left; animation: crescer 900ms var(--saida) both; }
+.faixa > span { display: block; height: 100%; }
+.p-resolveu { background: var(--marca-texto); }
+.p-nao { background: var(--tinta); }
+.p-silencio { background: repeating-linear-gradient(135deg, var(--papel-2) 0 6px, #C5CBC0 6px 8px); box-shadow: inset 0 0 0 1px var(--linha); }
+@keyframes crescer { from { transform: scaleX(0); } to { transform: none; } }
+.faixa-legenda { display: grid; gap: 0.75rem 1.5rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.faixa-legenda li { display: grid; grid-template-columns: 0.9rem 1fr; gap: 0.6rem; align-items: start; font-size: var(--pequeno); color: var(--grafite); line-height: 1.4; }
+.faixa-legenda i { width: 0.9rem; height: 0.9rem; border-radius: 2px; margin-top: 0.35rem; }
+.faixa-legenda b { display: block; font-size: 1.375rem; color: var(--tinta); letter-spacing: -0.02em; line-height: 1.15; }
+.cem-nota { margin: 1.1rem 0 0; padding-top: 1rem; border-top: 1px solid var(--linha); font-size: var(--pequeno); color: var(--grafite); max-width: none; }
+.cem-nota strong { color: var(--tinta); }
+@media (min-width: 40rem) { .faixa-legenda { grid-template-columns: repeat(3, 1fr); } }
+
+/* Indicadores */
+.indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr)); margin: 2rem 0 0; padding: 0; list-style: none; border-top: 1px solid var(--linha); }
+.indicadores li { display: grid; gap: 0.3rem; align-content: start; padding: 1.25rem 1.25rem 1.25rem 0; border-bottom: 1px solid var(--linha); }
+.ind-rotulo { font-size: var(--pequeno); font-weight: 600; color: var(--grafite); }
+.ind-valor { font-size: var(--numero); font-weight: 750; letter-spacing: -0.04em; line-height: 1; }
+.ind-valor small { font-size: 0.5em; letter-spacing: 0; font-weight: 600; margin-left: 0.15em; }
+.ind-contexto { font-size: var(--mini); color: var(--grafite); line-height: 1.45; max-width: 28ch; }
+
+/* Seções: pergunta e resposta à esquerda, a prova à direita */
+.secao { display: grid; gap: 1.25rem 2.5rem; padding-top: var(--espaco-secao); }
+.secao-cabeca .num { display: block; font-size: var(--pequeno); font-weight: 700; color: var(--cobalto); margin-bottom: 0.5rem; }
+.secao-cabeca h2 { font-size: var(--titulo); margin-bottom: 0.9rem; }
+.resposta { font-size: 1.0625rem; line-height: 1.5; max-width: 38ch; }
+.secao-cabeca .apoio { font-size: var(--pequeno); color: var(--grafite); max-width: 40ch; }
+@media (min-width: 62rem) {
+  .secao { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+  .secao-cabeca { position: sticky; top: 5rem; align-self: start; }
+}
+
+.painel { background: var(--folha); border: 1px solid var(--linha); border-radius: var(--raio); padding: clamp(1rem, 0.75rem + 1vw, 1.5rem); min-width: 0; }
+.painel-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; margin-bottom: 1rem; }
+.painel-titulo { margin: 0 0 0.75rem; font-size: var(--pequeno); font-weight: 650; max-width: none; }
+.painel-titulo span { display: block; font-weight: 450; color: var(--grafite); }
+
+/* Controles */
+.alternar { display: inline-flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+.alternar legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.chip {
+  min-height: 44px; padding: 0 0.75rem; border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--tinta) 40%, transparent); background: transparent; color: var(--tinta);
+  font: inherit; font-size: var(--mini); font-weight: 600; cursor: pointer;
+  transition: background-color var(--rapido) var(--saida), color var(--rapido) var(--saida), transform var(--rapido) var(--saida), border-color var(--rapido);
+}
+.chip:hover { border-color: var(--tinta); }
+.chip:active { transform: scale(0.97); }
+.chip[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: var(--papel); }
+.opcao { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; font-size: var(--mini); color: var(--grafite); cursor: pointer; }
+.opcao input { width: 1.1rem; height: 1.1rem; accent-color: var(--cobalto); margin: 0; }
+.campo { display: grid; gap: 0.35rem; min-width: 0; }
+.campo label { font-size: var(--mini); font-weight: 650; color: var(--grafite); }
+select, input[type="search"] {
+  min-height: 44px; width: 100%; padding: 0 0.85rem;
+  font: inherit; font-size: 0.9375rem; color: var(--tinta);
+  background: var(--papel); border: 1.5px solid var(--linha-forte); border-radius: var(--raio);
+  transition: border-color var(--rapido);
+}
+select:hover, input[type="search"]:hover { border-color: var(--tinta); }
+
+/* Barras horizontais em HTML: crescem do zero e mudam de tamanho ao trocar a medida */
+.barras { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.barra {
+  display: grid; grid-template-columns: minmax(0, 1fr) 4.5rem; gap: 0.15rem 0.75rem; align-items: center;
+  width: 100%; padding: 0.4rem 0.5rem; border: 0; border-radius: 4px; background: transparent;
+  font: inherit; color: inherit; text-align: left;
+  transition: background-color var(--rapido);
+}
+button.barra { cursor: pointer; }
+.barra:hover, .barra.ativa { background: var(--papel-2); }
+.barra.ativa .barra-nome { font-weight: 700; }
+.barra-nome { grid-column: 1 / -1; font-size: var(--mini); line-height: 1.3; }
+.barra-trilho { position: relative; height: 0.85rem; }
+.barra-cheia { position: absolute; inset: 0 auto 0 0; width: 100%; border-radius: 0 3px 3px 0; background: var(--cobalto); transform-origin: left; transition: transform 520ms var(--saida), background-color var(--rapido); }
+.barra-cheia.abaixo { background: var(--abaixo); }
+.barra-cheia.marcada { background: var(--marca-texto); box-shadow: inset 0 0 0 1.5px var(--tinta); }
+.barra-media { position: absolute; top: -0.3rem; bottom: -0.3rem; width: 0; border-left: 2px dashed var(--tinta); }
+.barra-valor { font-size: var(--pequeno); font-weight: 700; text-align: right; white-space: nowrap; }
+@media (min-width: 40rem) {
+  .barras.largas .barra { grid-template-columns: minmax(10rem, 16rem) minmax(0, 1fr) 4.5rem; }
+  .barras.largas .barra-nome { grid-column: auto; text-align: right; }
+}
+.legenda-media { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; margin: 1rem 0 0; font-size: var(--mini); color: var(--grafite); }
+.legenda-media span { display: inline-flex; align-items: center; gap: 0.45rem; }
+.legenda-media i { display: inline-block; width: 0.9rem; height: 0.7rem; border-radius: 2px; }
+.legenda-media i.tracejado { width: 0; height: 1rem; border-left: 2px dashed var(--tinta); border-radius: 0; }
+
+/* Colunas verticais (dias de resposta, meses) */
+.colunas { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; align-items: end; height: 15rem; margin: 0; padding: 1.5rem 0 0; list-style: none; border-bottom: 1px solid var(--linha-forte); }
+.coluna { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; border-radius: 3px 3px 0 0; }
+.coluna:hover .coluna-cheia, .coluna:focus-visible .coluna-cheia { filter: brightness(1.2); }
+.coluna-cheia { width: 100%; height: 100%; background: var(--cobalto); border-radius: 3px 3px 0 0; transform-origin: bottom; transition: transform 520ms var(--saida); }
+.coluna-cheia.fora { background: var(--abaixo); }
+.coluna-valor { position: absolute; left: 50%; transform: translateX(-50%); font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
+.coluna-valor.esconde-celular { display: none; }
+@media (min-width: 40rem) { .coluna-valor.esconde-celular { display: block; } }
+.eixo { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; margin: 0.35rem 0 0; padding: 0; list-style: none; font-size: 0.75rem; color: var(--grafite); text-align: center; line-height: 1.2; white-space: pre-line; }
+.eixo-titulo { margin: 0.5rem 0 0; font-size: var(--mini); color: var(--grafite); text-align: center; max-width: none; }
+
+/* Dica flutuante */
+.dica {
+  position: fixed; z-index: 40; left: 0; top: 0; pointer-events: none; max-width: min(18rem, calc(100vw - 2rem));
+  padding: 0.6rem 0.75rem; border-radius: var(--raio); background: var(--tinta); color: var(--papel);
+  font-size: var(--mini); line-height: 1.45; box-shadow: 0 8px 24px rgba(24, 32, 45, 0.22);
+  opacity: 0; transition: opacity 120ms;
+}
+.dica.visivel { opacity: 1; }
+.dica b { display: block; font-size: var(--pequeno); margin-bottom: 0.15rem; }
+
+/* Comparador */
+.comparar-controles { display: grid; gap: 0.75rem; margin-bottom: 1.25rem; }
+@media (min-width: 44rem) { .comparar-controles { grid-template-columns: 2fr 1fr; align-items: end; } }
+.cartoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.25rem), 1fr)); gap: 0.5rem; margin: 0 0 0.75rem; padding: 0; list-style: none; }
+.cartoes li { padding: 0.85rem 0.9rem; background: var(--papel); border-radius: 4px; }
+@media (min-width: 75rem) { .cartoes { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (max-width: 30rem) { .cartoes { grid-template-columns: 1fr 1fr; } .cartoes li:first-child { grid-column: 1 / -1; } }
+.c-rotulo { display: block; font-size: var(--mini); color: var(--grafite); line-height: 1.3; }
+.c-valor { display: block; font-size: 1.5rem; font-weight: 750; letter-spacing: -0.03em; line-height: 1.2; margin: 0.2rem 0; }
+.c-geral { display: block; font-size: 0.75rem; color: var(--grafite); line-height: 1.4; }
+.sinal { font-weight: 700; color: var(--tinta); }
+.ranking { font-size: var(--pequeno); color: var(--grafite); margin: 0 0 1rem; max-width: none; }
+.ranking strong { color: var(--tinta); }
+
+/* Tabelas: cabeçalho fixo, números à direita, rolagem própria */
+.tabela-rolagem { overflow: auto; max-height: 34rem; border: 1px solid var(--linha); border-radius: 4px; background: var(--folha); }
+table { width: 100%; border-collapse: collapse; font-size: var(--mini); }
+thead th { position: sticky; top: 0; z-index: 1; background: var(--papel-2); text-align: left; font-weight: 650; color: var(--grafite); line-height: 1.25; padding: 0; border-bottom: 1px solid var(--linha-forte); }
+th button { display: flex; align-items: center; gap: 0.3rem; width: 100%; min-height: 44px; padding: 0.35rem 0.55rem; text-align: inherit; border: 0; background: transparent; font: inherit; color: inherit; cursor: pointer; }
+th button:hover, th[aria-sort] button { color: var(--tinta); }
+th .seta { display: inline-block; width: 0.8em; font-size: 0.8em; }
+th.num, td.num { text-align: right; }
+th.num button { justify-content: flex-end; }
+td { padding: 0.5rem 0.55rem; border-bottom: 1px solid var(--linha); vertical-align: middle; }
+tbody tr:hover { background: var(--papel); }
+td.nome { min-width: 9rem; }
+td.mini-barra { min-width: 6.5rem; font-weight: 650; }
+.trilho { position: relative; display: block; height: 0.5rem; margin-top: 0.3rem; background: var(--papel-2); border-radius: 2px; }
+.trilho > span { position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: var(--cobalto); }
+.trilho > span.abaixo { background: var(--abaixo); }
+.trilho > i { position: absolute; top: -3px; bottom: -3px; border-left: 2px solid var(--tinta); }
+.vazio { padding: 1.5rem 0.75rem; text-align: center; color: var(--grafite); }
+.nota-tabela { margin: 0.75rem 0 0; font-size: 0.75rem; color: var(--grafite); max-width: none; }
+details.ver-tabela { margin-top: 1.25rem; border-top: 1px solid var(--linha); }
+details.ver-tabela summary { display: flex; align-items: center; min-height: 44px; font-size: var(--pequeno); font-weight: 600; color: var(--cobalto); cursor: pointer; }
+details.ver-tabela summary:hover { text-decoration: underline; }
+
+/* Imagens de reserva: aparecem só sem JavaScript */
+.reserva-img { display: block; width: 100%; height: auto; border-radius: 4px; outline: 1px solid rgba(0, 0, 0, 0.1); outline-offset: -1px; }
+.com-js .reserva-img { display: none; }
+
+/* Como foi feito */
+.feito { display: grid; margin: 0; }
+.feito > div { display: grid; gap: 0.2rem 2rem; padding: 1rem 0; border-top: 1px solid var(--linha); }
+.feito > div:last-child { border-bottom: 1px solid var(--linha); }
+.feito dt { font-weight: 700; }
+.feito dd { margin: 0; color: var(--grafite); }
+@media (min-width: 40rem) { .feito > div { grid-template-columns: 9rem 1fr; } }
+.acoes { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.5rem; }
+.botao {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 1.15rem;
+  border: 1.5px solid var(--tinta); border-radius: 999px; color: var(--tinta); background: transparent;
+  font-weight: 600; font-size: var(--pequeno); text-decoration: none;
+  transition: background-color var(--rapido) var(--saida), color var(--rapido) var(--saida), transform var(--rapido) var(--saida);
+}
+.botao:hover { background: var(--tinta); color: var(--papel); text-decoration: none; }
+.botao:active { transform: scale(0.97); }
+.botao-principal { background: var(--cobalto); border-color: var(--cobalto); color: #fff; }
+.botao-principal:hover { background: var(--cobalto-escuro); border-color: var(--cobalto-escuro); color: #fff; }
+
+.rodape { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1.5rem; margin-top: var(--espaco-secao); padding: 1.5rem 0 2rem; border-top: 1px solid var(--linha); color: var(--grafite); font-size: var(--mini); }
+.rodape p { margin: 0; max-width: 70ch; }
+
+/* Próprio deste painel */
+.p-valor { background: var(--cobalto); }
+.filtros { display: grid; gap: 0.75rem 1.25rem; margin-bottom: 1.25rem; }
+@media (min-width: 44rem) { .filtros { grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); align-items: end; } }
+.filtro-rotulo { font-size: var(--mini); font-weight: 650; color: var(--grafite); margin: 0 0 0.35rem; }
+.aviso { margin: 0 0 1rem; padding: 0.6rem 0.8rem; border-left: 3px solid var(--marca-texto); background: var(--papel); font-size: var(--mini); color: var(--tinta); max-width: none; }
+.aviso[hidden] { display: none; }
+.mini-graficos { display: grid; gap: 1.5rem; margin-top: 1.5rem; }
+@media (min-width: 70rem) { .mini-graficos { grid-template-columns: 1fr 1fr; } }
+.coluna-cheia.poucos { background: repeating-linear-gradient(135deg, var(--abaixo) 0 4px, #A9B0BC 4px 7px); }
+.coluna-cheia.marcada { background: var(--marca-texto); box-shadow: inset 0 0 0 1.5px var(--tinta); }
+.coluna-media { position: absolute; left: -2px; right: -2px; height: 0; border-top: 2px dashed var(--tinta); pointer-events: none; }
+.colunas { position: relative; }
+.opcao[hidden] { display: none; }
+.th-texto { display: block; padding: 0.65rem 0.55rem; }
+th.num .th-texto { text-align: right; }
+@media (min-width: 75rem) { #cartoes { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.colunas .coluna-valor { z-index: 2; padding: 0 3px; border-radius: 2px; background: var(--folha); }
+.ic { margin: 0.5rem 0 0; }
+.feito.teste { margin-top: 1.5rem; }
+.feito.teste dd strong { color: var(--tinta); }
+.ic-escala { position: relative; height: 4.5rem; margin: 0 0.5rem; }
+.ic-eixo { position: absolute; left: 0; right: 0; top: 2.2rem; border-top: 1px solid var(--linha-forte); }
+.ic-zero { position: absolute; top: 1.2rem; height: 2rem; border-left: 2px dashed var(--tinta); }
+.ic-zero span { position: absolute; top: -1.3rem; left: 0; transform: translateX(-50%); font-size: 0.75rem; color: var(--grafite); white-space: nowrap; }
+.ic-barra { position: absolute; top: 1.95rem; height: 0.5rem; background: var(--cobalto); border-radius: 3px; transform-origin: left; animation: crescer 900ms var(--saida) both; }
+.ic-ponto { position: absolute; top: 1.65rem; width: 1.1rem; height: 1.1rem; margin-left: -0.55rem; border-radius: 50%; background: var(--marca-texto); box-shadow: 0 0 0 2px var(--tinta); }
+.ic-marcas { display: flex; justify-content: space-between; margin: 0 0.5rem; padding: 0; list-style: none; font-size: 0.75rem; color: var(--grafite); }
+.lista-recomendacao { margin: 0; padding: 0; list-style: none; counter-reset: rec; display: grid; gap: 0; }
+.lista-recomendacao li { counter-increment: rec; display: grid; grid-template-columns: 2.25rem 1fr; gap: 0.75rem; padding: 1rem 0; border-top: 1px solid var(--linha); max-width: 70ch; }
+.lista-recomendacao li:last-child { border-bottom: 1px solid var(--linha); }
+.lista-recomendacao li::before { content: counter(rec); display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--tinta); color: var(--papel); font-weight: 700; font-size: var(--pequeno); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+}
+@media print {
+  .cabecalho, .alternar, .filtros, .acoes { display: none; }
+  .tabela-rolagem { max-height: none; overflow: visible; }
+}
+</style>
+<noscript><style>.so-com-js { display: none !important; }</style></noscript>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="cabecalho">
+  <a class="marca" href="https://carvalhoo3.github.io/" aria-label="Luan Carvalho, voltar ao portfólio">
+    <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="16" width="6" height="12" fill="currentColor"/><rect x="13" y="9" width="6" height="19" fill="#F2C230"/><rect x="22" y="4" width="6" height="24" fill="currentColor"/></svg>
+    <span>Luan Carvalho <small>· portfólio</small></span>
+  </a>
+  <nav aria-label="Seções do painel">
+    <ul>
+      <li class="nav-secao"><a href="#explorar">Explore</a></li>
+      <li class="nav-secao"><a href="#perde">Onde perde</a></li>
+      <li class="nav-secao"><a href="#recomendacao">Recomendação</a></li>
+      <li class="nav-secao"><a href="#como-foi-feito">Como foi feito</a></li>
+      <li><a href="https://github.com/CarvalhoO3/conversao-loja-online">Código</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="conteudo" class="miolo">
+  <section class="topo" aria-labelledby="titulo">
+    <p class="sobrelinha">Análise de dados · loja online · $sessoes sessões em 1 ano</p>
+    <h1 id="titulo">Onde a loja online perde o cliente</h1>
+    <p class="lide">De cada 100 sessões, $pct_sem_pv nunca chegam a uma página com valor de compra, e <span class="grifo">só $taxa_sem_pv% dessas sessões compram</span>. Quando a sessão passa por uma página com valor, a conversão sobe para $taxa_com_pv%.</p>
+
+    <div class="cem" role="group" aria-labelledby="cem-titulo">
+      <h2 id="cem-titulo">De cada 100 sessões da loja</h2>
+      <div class="faixa" aria-hidden="true">
+        <span class="p-resolveu" style="flex: $pct_comprou_css"></span>
+        <span class="p-valor" style="flex: $pct_valor_sem_compra_css"></span>
+        <span class="p-silencio" style="flex: $pct_sem_valor_sem_compra_css"></span>
+      </div>
+      <ul class="faixa-legenda">
+        <li><i class="p-resolveu"></i><span><b>$pct_comprou</b> terminaram em compra</span></li>
+        <li><i class="p-valor"></i><span><b>$pct_valor_sem_compra</b> passaram por página com valor e não compraram</span></li>
+        <li><i class="p-silencio"></i><span><b>$pct_sem_valor_sem_compra</b> nunca passaram por página com valor e não compraram</span></li>
+      </ul>
+      <p class="cem-nota">Page value é a medida do Google Analytics para o valor médio das páginas vistas antes de uma compra. As sessões com valor maior que zero concentram <strong>$pct_compras_com_pv% das compras</strong>. A relação é em parte circular: quem compra passa pelo checkout, e é ele que recebe page value. Leia como diagnóstico de onde a sessão para, não como causa.</p>
+    </div>
+
+    <ul class="indicadores" aria-label="Indicadores do período">
+      <li><span class="ind-rotulo">Taxa de conversão</span><span class="ind-valor">$taxa<small>%</small></span><span class="ind-contexto">$compras compras em $sessoes sessões, em $meses meses com dados.</span></li>
+      <li><span class="ind-rotulo">Sessões sem page value</span><span class="ind-valor">$pct_sem_pv<small>%</small></span><span class="ind-contexto">Convertem $taxa_sem_pv%. As com valor convertem $taxa_com_pv%.</span></li>
+      <li><span class="ind-rotulo">Visitante novo</span><span class="ind-valor">$novo_taxa<small>%</small></span><span class="ind-contexto">Contra $rec_taxa% do recorrente. Teste qui-quadrado: p-valor $p_valor.</span></li>
+      <li><span class="ind-rotulo">Melhor mês</span><span class="ind-valor">$melhor_mes_taxa<small>%</small></span><span class="ind-contexto">Em $melhor_mes, com $melhor_mes_pct_compras% das compras da base ($meses meses).</span></li>
+      <li><span class="ind-rotulo">Até 5 páginas de produto</span><span class="ind-valor">$prof_ate5_taxa<small>%</small></span><span class="ind-contexto">$prof_ate5_pct% das sessões param aí. Mais de 40 páginas: $prof_mais40_taxa%.</span></li>
+    </ul>
+  </section>
+
+  <section class="secao" id="explorar" aria-labelledby="s1">
+    <div class="secao-cabeca">
+      <span class="num">Ferramenta</span>
+      <h2 id="s1">Como a conversão muda por mês e por visitante?</h2>
+      <p class="resposta">$melhor_mes_cap converte $melhor_mes_taxa% e $pior_mes converte $pior_mes_taxa%. Use o filtro para ver se a distância entre as faixas de page value se mantém em cada recorte.</p>
+      <p class="apoio so-com-js">Escolha um mês e um tipo de visitante. Os três gráficos e os números mudam juntos. Barras listradas têm menos de 30 sessões: a taxa ali muda muito com poucos casos.</p>
+    </div>
+    <div class="painel">
+      <div class="so-com-js">
+        <div class="filtros">
+          <div class="campo">
+            <label for="sel-mes">Mês</label>
+            <select id="sel-mes"><option value="0">Todos os meses</option></select>
+          </div>
+          <div>
+            <p class="filtro-rotulo" id="rot-vis">Tipo de visitante</p>
+            <div class="alternar" id="sel-vis" role="group" aria-labelledby="rot-vis">
+              <button type="button" class="chip" data-valor="Todos" aria-pressed="true">Todos</button>
+              <button type="button" class="chip" data-valor="Novo" aria-pressed="false">Novo</button>
+              <button type="button" class="chip" data-valor="Recorrente" aria-pressed="false">Recorrente</button>
+              <button type="button" class="chip" data-valor="Outro" aria-pressed="false">Outro</button>
+            </div>
+          </div>
+        </div>
+        <ul class="cartoes" id="cartoes" aria-live="polite"></ul>
+        <p class="aviso" id="aviso" hidden></p>
+        <p class="painel-titulo" id="pv-titulo">Conversão por faixa de page value<span>Zero e quartis das sessões com valor maior que zero. Passe o mouse ou toque numa coluna.</span></p>
+        <ul class="colunas" id="graf-pv" aria-label="Conversão por faixa de page value"></ul>
+        <ul class="eixo" id="eixo-pv" aria-hidden="true"></ul>
+        <div class="legenda-media" id="leg-pv"></div>
+        <div class="mini-graficos">
+          <div>
+            <p class="painel-titulo">Conversão por mês<span>Para o tipo de visitante escolhido. O mês escolhido fica em amarelo.</span></p>
+            <ul class="colunas" id="graf-mes" aria-label="Conversão por mês"></ul>
+            <ul class="eixo" id="eixo-mes" aria-hidden="true"></ul>
+          </div>
+          <div>
+            <p class="painel-titulo">Conversão por páginas de produto vistas<span>No recorte escolhido.</span></p>
+            <ul class="colunas" id="graf-prof" aria-label="Conversão por páginas de produto vistas"></ul>
+            <ul class="eixo" id="eixo-prof" aria-hidden="true"></ul>
+          </div>
+        </div>
+      </div>
+      <img class="reserva-img" src="graficos/conversao_page_value.png" alt="Conversão por faixa de page value: zero e quartis" loading="lazy">
+      <img class="reserva-img" src="graficos/conversao_por_mes.png" alt="Conversão por mês" loading="lazy">
+    </div>
+  </section>
+
+  <section class="secao" id="perde" aria-labelledby="s2">
+    <div class="secao-cabeca">
+      <span class="num">Pergunta 1</span>
+      <h2 id="s2">Por quais páginas passam as sessões que não compram?</h2>
+      <p class="resposta">Por páginas de muita saída e muito bounce. Sessões no quartil mais alto de saída (acima de $saida_q_alto_min%) convertem <strong>$saida_q_alto_taxa%</strong>, contra $saida_q_baixo_taxa% no quartil mais baixo. É um diagnóstico de onde olhar: não prova que essas páginas afastam o cliente.</p>
+      <p class="apoio">No bounce, o quartil mais alto (acima de $bounce_q_alto_lim%) converte $bounce_q_alto_taxa%. Como $pct_bounce_zero% das sessões têm bounce zero, nenhuma cai no primeiro quartil: o primeiro grupo vai até $bounce_q_baixo_max% e junta $bounce_q_baixo_pct% das sessões.</p>
+    </div>
+    <div class="painel">
+      <div class="painel-topo so-com-js">
+        <fieldset class="alternar" id="medida-be">
+          <legend>Medida</legend>
+          <button type="button" class="chip" data-medida="Saída" aria-pressed="true">Taxa de saída</button>
+          <button type="button" class="chip" data-medida="Bounce" aria-pressed="false">Taxa de bounce</button>
+        </fieldset>
+      </div>
+      <p class="painel-titulo so-com-js" id="be-titulo"></p>
+      <ul class="colunas so-com-js" id="graf-be" aria-label="Conversão por faixa"></ul>
+      <ul class="eixo so-com-js" id="eixo-be" aria-hidden="true"></ul>
+      <p class="eixo-titulo so-com-js" id="be-eixo-titulo"></p>
+      <div class="legenda-media so-com-js" id="leg-be"></div>
+      <img class="reserva-img" src="graficos/conversao_bounce_saida.png" alt="Conversão por faixa de bounce e de saída" loading="lazy">
+    </div>
+  </section>
+
+  <section class="secao" id="visitante" aria-labelledby="s3">
+    <div class="secao-cabeca">
+      <span class="num">Pergunta 2 · teste estatístico</span>
+      <h2 id="s3">O visitante novo compra mais que o recorrente?</h2>
+      <p class="resposta">$resposta_vis O novo converte <strong>$novo_taxa%</strong> e o recorrente $rec_taxa%: $dif_pp pontos a mais, com intervalo de confiança de 95% de $ic_min a $ic_max pontos.</p>
+      <p class="apoio">Qui-quadrado de $qui2 com 1 grau de liberdade (p-valor $p_valor). O recorrente vê em média $rec_paginas páginas de produto, contra $novo_paginas do novo: navega mais e compra menos. É associação: o teste não controla mês nem fonte de tráfego.</p>
+    </div>
+    <div class="painel">
+      <p class="painel-titulo">Diferença de conversão, novo menos recorrente<span>Ponto amarelo: diferença observada. Faixa azul: intervalo de confiança de 95%. A linha tracejada é o zero (sem diferença).</span></p>
+      <div class="ic" role="img" aria-label="Diferença de $dif_pp pontos percentuais, intervalo de confiança de 95% de $ic_min a $ic_max pontos">
+        <div class="ic-escala" id="ic-escala">
+          <div class="ic-eixo"></div>
+          <div class="ic-zero" id="ic-zero"><span>0</span></div>
+        </div>
+        <ul class="ic-marcas so-com-js" id="ic-marcas" aria-hidden="true"></ul>
+      </div>
+      <dl class="feito teste" aria-label="O teste em português simples">
+        <div><dt>Pergunta</dt><dd>A diferença entre $novo_taxa% e $rec_taxa% pode ser só acaso de amostra?</dd></div>
+        <div><dt>Hipótese nula</dt><dd>Novo e recorrente compram na mesma taxa; a diferença vista seria sorte.</dd></div>
+        <div><dt>p-valor</dt><dd>Se as taxas fossem iguais, a chance de aparecer uma diferença deste tamanho ou maior só por acaso seria <strong>$p_valor</strong>. Quanto menor, menos plausível é a hipótese nula.</dd></div>
+        <div><dt>Intervalo de 95%</dt><dd>A diferença real deve ficar entre <strong>$ic_min e $ic_max pontos</strong>. O intervalo fica $ic_lado.</dd></div>
+        <div><dt>Limite</dt><dd>O teste mostra que a diferença existe nesta base, não o porquê. Mês e fonte de tráfego podem explicar parte dela.</dd></div>
+      </dl>
+      <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela de conversão por tipo de visitante" style="margin-top: 1.25rem">
+        <table>
+          <caption class="so-leitor">Conversão por tipo de visitante</caption>
+          <thead><tr><th scope="col"><span class="th-texto">Visitante</span></th><th scope="col" class="num"><span class="th-texto">Sessões</span></th><th scope="col" class="num"><span class="th-texto">Compras</span></th><th scope="col" class="num"><span class="th-texto">Conversão</span></th></tr></thead>
+          <tbody>
+            <tr><td>Novo</td><td class="num">$novo_sessoes</td><td class="num">$novo_compras</td><td class="num">$novo_taxa%</td></tr>
+            <tr><td>Recorrente</td><td class="num">$rec_sessoes</td><td class="num">$rec_compras</td><td class="num">$rec_taxa%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <img class="reserva-img" src="graficos/conversao_por_visitante.png" alt="Conversão por tipo de visitante" loading="lazy">
+    </div>
+  </section>
+
+  <section class="secao" id="quando" aria-labelledby="s4">
+    <div class="secao-cabeca">
+      <span class="num">Pergunta 3</span>
+      <h2 id="s4">Data especial, fim de semana e fonte de tráfego mudam a compra?</h2>
+      <p class="resposta">Perto de data especial a conversão é $esp_perto_taxa% (contra $esp_longe_taxa%), mas pode ser efeito do mês: essas sessões caem só em $meses_especial. Fim de semana converte $fds_taxa% e dia útil $util_taxa%.</p>
+      <p class="apoio">Entre as $tr_grandes fontes de tráfego com 100 sessões ou mais, a taxa vai de $tr_min_taxa% (fonte $tr_min) a $tr_max_taxa% (fonte $tr_max). A base traz só o código da fonte, sem dizer qual canal é.</p>
+    </div>
+    <div class="painel">
+      <div class="painel-topo so-com-js">
+        <fieldset class="alternar" id="visao-quando">
+          <legend>Recorte</legend>
+          <button type="button" class="chip" data-visao="trafego" aria-pressed="true">Fonte de tráfego</button>
+          <button type="button" class="chip" data-visao="especial" aria-pressed="false">Data especial</button>
+          <button type="button" class="chip" data-visao="fds" aria-pressed="false">Fim de semana</button>
+        </fieldset>
+        <label class="opcao" id="op-pequenas"><input type="checkbox" id="trafego-pequenas"> Incluir fontes com menos de 100 sessões</label>
+      </div>
+      <p class="painel-titulo so-com-js" id="quando-titulo"></p>
+      <ul class="barras largas so-com-js" id="graf-quando"></ul>
+      <div class="legenda-media so-com-js" id="leg-quando"></div>
+      <img class="reserva-img" src="graficos/conversao_por_trafego.png" alt="Conversão por fonte de tráfego" loading="lazy">
+      <details class="ver-tabela so-com-js">
+        <summary>Ver todas as fontes de tráfego em tabela</summary>
+        <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela de fontes de tráfego, com rolagem">
+          <table id="tab-trafego">
+            <caption class="so-leitor">Conversão por fonte de tráfego. Use os botões do cabeçalho para ordenar.</caption>
+            <thead><tr>
+              <th scope="col" class="num" data-campo="trafego"><button type="button">Fonte<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="sessoes"><button type="button">Sessões<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="compras"><button type="button">Compras<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="taxa_conversao"><button type="button">Conversão<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="participacao_pct"><button type="button">Parte das sessões<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="pct_compras_acumulado"><button type="button">Compras acumuladas<span class="seta" aria-hidden="true"></span></button></th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="nota-tabela">Compras acumuladas: parte de todas as compras somando as fontes da maior para a menor em sessões.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="secao" id="recomendacao" aria-labelledby="s5">
+    <div class="secao-cabeca">
+      <span class="num">Resposta</span>
+      <h2 id="s5">O que a loja faria com isso</h2>
+      <p class="apoio">Quatro ações, cada uma ligada a um número desta página. Os dados mostram associação; o efeito de cada ação precisa ser medido com teste A/B.</p>
+    </div>
+    <div>
+      <ol class="lista-recomendacao">
+$recomendacoes
+      </ol>
+    </div>
+  </section>
+
+  <section class="secao" id="como-foi-feito" aria-labelledby="s6">
+    <div class="secao-cabeca">
+      <span class="num">Método</span>
+      <h2 id="s6">Como foi feito</h2>
+      <p class="apoio">Os números desta página saem dos arquivos em resultados/, gerados por consultas SQL que o analise.py roda.</p>
+    </div>
+    <div>
+      <dl class="feito">
+        <div><dt>Fonte</dt><dd><a href="https://archive.ics.uci.edu/dataset/468/online+shoppers+purchasing+intention+dataset">Online Shoppers Purchasing Intention Dataset</a>, UCI Machine Learning Repository. Sakar, Polat, Katircioglu e Kastro (2019), Neural Computing and Applications 31, 6893-6908, DOI <a href="https://doi.org/10.1007/s00521-018-3523-0">10.1007/s00521-018-3523-0</a>.</dd></div>
+        <div><dt>Licença</dt><dd><a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Atribuição 4.0 (CC BY 4.0)</a>, conforme a página do conjunto na UCI.</dd></div>
+        <div><dt>Período</dt><dd>$sessoes sessões de uma loja online ao longo de 1 ano, cada uma de um usuário diferente. A base tem $meses meses: não traz $meses_faltando, e o ano não é informado. $linhas_duplicadas linhas são idênticas a outra e ficaram, porque cada linha é uma sessão.</dd></div>
+        <div><dt>Faixas</dt><dd>Page value: faixa zero e quartis das sessões com valor maior que zero. Bounce e saída: quartis da base toda, com valores iguais na mesma faixa; os rótulos dizem "até" e "acima de" o limite de cada uma. Páginas de produto: faixas fixas.</dd></div>
+        <div><dt>Teste</dt><dd>Qui-quadrado 2x2 e intervalo de confiança de 95% da diferença de proporções (aproximação normal), calculados com numpy.</dd></div>
+        <div><dt>Cuidados</dt><dd>Page value só existe porque houve compras no site: ele mostra por onde a sessão passou, e ter valor alto anda junto com comprar. Fontes de tráfego, região e navegador vêm só como códigos. Os números mostram associação, não causa.</dd></div>
+      </dl>
+      <div class="acoes">
+        <a class="botao botao-principal" href="https://github.com/CarvalhoO3/conversao-loja-online">Ver o código no GitHub</a>
+        <a class="botao" href="https://carvalhoo3.github.io/">Voltar ao portfólio</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="rodape">
+    <p>Fonte: UCI Machine Learning Repository, Online Shoppers Purchasing Intention Dataset (Sakar et al., 2019), licença CC BY 4.0. Análise de dados históricos de uma loja.</p>
+    <p>Luan Carvalho · SQL (SQLite) · Python (pandas, numpy, matplotlib)</p>
+  </footer>
+</main>
+
+<div class="dica" id="dica" aria-hidden="true"></div>
+
+<script id="dados" type="application/json">$dados_json</script>
+<script>
+(function () {
+  "use strict";
+  document.documentElement.classList.add("com-js");
+  var D = JSON.parse(document.getElementById("dados").textContent);
+  var G = D.geral;
+  var calmo = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var POUCOS = 30;
+
+  // ---------- formatação ----------
+  function num(v, casas) {
+    if (v === null || v === undefined || isNaN(v)) return "sem dado";
+    return v.toLocaleString("pt-BR", { minimumFractionDigits: casas || 0, maximumFractionDigits: casas || 0 });
+  }
+  function pct(v) { return v === null || v === undefined || isNaN(v) ? "sem dado" : num(v, 1) + "%"; }
+  var MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+  var MESES_LONGO = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+  function el(tag, cls, texto) { var e = document.createElement(tag); if (cls) e.className = cls; if (texto !== undefined) e.textContent = texto; return e; }
+
+  // ---------- dica flutuante (mouse, toque e teclado) ----------
+  var dica = document.getElementById("dica");
+  function mostrarDica(alvo, linhas, x, y) {
+    dica.textContent = "";
+    linhas.forEach(function (l, i) { dica.appendChild(el(i === 0 ? "b" : "div", null, l)); });
+    if (x === undefined) { var r = alvo.getBoundingClientRect(); x = r.left + Math.min(r.width / 2, 160); y = r.top; }
+    dica.classList.add("visivel");
+    var w = dica.offsetWidth, h = dica.offsetHeight;
+    var left = Math.min(Math.max(8, x - w / 2), window.innerWidth - w - 8);
+    var top = y - h - 12; if (top < 60) top = y + 22;
+    dica.style.transform = "translate(" + Math.round(left) + "px," + Math.round(top) + "px)";
+  }
+  function esconderDica() { dica.classList.remove("visivel"); }
+  function ligarDica(alvo, linhas) {
+    alvo.addEventListener("pointermove", function (e) { if (e.pointerType === "mouse") mostrarDica(alvo, linhas, e.clientX, e.clientY); });
+    alvo.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse") mostrarDica(alvo, linhas, e.clientX, e.clientY); });
+    alvo.addEventListener("pointerleave", esconderDica);
+    alvo.addEventListener("focus", function () { if (alvo.matches(":focus-visible")) mostrarDica(alvo, linhas); });
+    alvo.addEventListener("blur", esconderDica);
+  }
+  window.addEventListener("scroll", esconderDica, { passive: true });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") esconderDica(); });
+
+  function crescer(barras, eixo) {
+    if (calmo) return;
+    barras.forEach(function (b) { b.dataset.final = b.style.transform; b.style.transform = eixo === "y" ? "scaleY(0)" : "scaleX(0)"; });
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      barras.forEach(function (b, i) { b.style.transitionDelay = Math.min(i * 18, 360) + "ms"; b.style.transform = b.dataset.final; });
+      setTimeout(function () { barras.forEach(function (b) { b.style.transitionDelay = ""; }); }, 900);
+    }); });
+  }
+
+  function alternar(grupo, aoMudar) {
+    var botoes = grupo.querySelectorAll(".chip");
+    botoes.forEach(function (b) {
+      b.addEventListener("click", function () {
+        botoes.forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+        aoMudar(b.dataset.medida || b.dataset.visao || b.dataset.valor);
+      });
+    });
+  }
+  function legenda(alvo, partes) {
+    alvo.textContent = "";
+    partes.forEach(function (p) {
+      var s = el("span"); var i = el("i", p.classe || "");
+      if (p.cor) i.style.background = p.cor;
+      s.appendChild(i); s.appendChild(document.createTextNode(p.texto)); alvo.appendChild(s);
+    });
+  }
+
+  // ---------- colunas verticais com linha de média ----------
+  // itens: [{valor, rotulo, eixo, classe, dica:[...]}]; ao redesenhar, as colunas mudam de altura sem piscar
+  function desenharColunas(lista, eixo, itens, max, media) {
+    var antes = [].map.call(lista.querySelectorAll(".coluna-cheia"), function (c) { return c.style.transform; });
+    var mesma = antes.length === itens.length;
+    lista.textContent = ""; eixo.textContent = "";
+    var cheias = [], mudar = [];
+    itens.forEach(function (t, i) {
+      var li = el("li", "coluna"); li.tabIndex = 0;
+      li.setAttribute("role", "img"); li.setAttribute("aria-label", t.dica.join(". "));
+      var c = el("span", "coluna-cheia" + (t.classe ? " " + t.classe : ""));
+      var final = "scaleY(" + Math.max(t.valor / max, 0.004) + ")";
+      c.style.transform = final;
+      if (mesma && !calmo) { c.style.transform = antes[i]; mudar.push([c, final]); }
+      var v = el("span", "coluna-valor", t.rotulo);
+      v.style.bottom = "calc(" + (100 * t.valor / max) + "% + 4px)";
+      c.setAttribute("aria-hidden", "true"); v.setAttribute("aria-hidden", "true");
+      li.appendChild(c); li.appendChild(v);
+      ligarDica(li, t.dica);
+      lista.appendChild(li); cheias.push(c);
+      eixo.appendChild(el("li", null, t.eixo));
+    });
+    if (media !== null && media !== undefined) {
+      var m = el("li", "coluna-media"); m.setAttribute("aria-hidden", "true");
+      m.style.bottom = (100 * media / max) + "%"; lista.appendChild(m);
+    }
+    if (!mesma) crescer(cheias, "y");
+    else if (mudar.length) requestAnimationFrame(function () { requestAnimationFrame(function () { mudar.forEach(function (p) { p[0].style.transform = p[1]; }); }); });
+  }
+
+  // ---------- barras horizontais ----------
+  function desenharBarras(lista, itens, max, media) {
+    lista.textContent = "";
+    var cheias = [];
+    itens.forEach(function (it) {
+      var li = el("li"), linha = el("div", "barra"); linha.tabIndex = 0;
+      linha.setAttribute("role", "img"); linha.setAttribute("aria-label", it.dica.join(". "));
+      linha.appendChild(el("span", "barra-nome", it.nome));
+      var trilho = el("span", "barra-trilho");
+      var cheia = el("span", "barra-cheia" + (it.abaixo ? " abaixo" : ""));
+      cheia.style.transform = "scaleX(" + Math.max(it.valor / max, 0.004) + ")";
+      trilho.appendChild(cheia);
+      if (media !== null) { var m = el("span", "barra-media"); m.style.left = (100 * media / max) + "%"; trilho.appendChild(m); }
+      linha.appendChild(trilho);
+      linha.appendChild(el("span", "barra-valor", it.rotulo));
+      ligarDica(linha, it.dica);
+      li.appendChild(linha); lista.appendChild(li); cheias.push(cheia);
+    });
+    crescer(cheias, "x");
+  }
+  var LEG_MEDIA = [
+    { cor: "var(--cobalto)", texto: "acima da média geral" },
+    { cor: "var(--abaixo)", texto: "abaixo da média geral" },
+    { classe: "tracejado", texto: "média geral: " + pct(G.taxa) }
+  ];
+
+  // ---------- ferramenta: filtro por mês e visitante ----------
+  // cubo: [mes, visitante, faixa_pv, faixa_paginas, sessoes, compras]
+  var filtro = { mes: 0, vis: "Todos" };
+  var selMes = document.getElementById("sel-mes");
+  var mesesComDados = [];
+  D.cubo.forEach(function (c) { if (mesesComDados.indexOf(c[0]) < 0) mesesComDados.push(c[0]); });
+  mesesComDados.sort(function (a, b) { return a - b; });
+  mesesComDados.forEach(function (m) { var o = el("option", null, MESES_LONGO[m - 1]); o.value = m; selMes.appendChild(o); });
+
+  function somar(filtroMes, filtroVis, chave, valor) {
+    var s = 0, c = 0;
+    D.cubo.forEach(function (l) {
+      if (filtroMes && l[0] !== filtroMes) return;
+      if (filtroVis !== "Todos" && l[1] !== filtroVis) return;
+      if (chave !== undefined && l[chave] !== valor) return;
+      s += l[4]; c += l[5];
+    });
+    return { sessoes: s, compras: c, taxa: s ? 100 * c / s : NaN };
+  }
+  function cartao(rotulo, valor, contexto) {
+    var li = el("li");
+    li.appendChild(el("span", "c-rotulo", rotulo));
+    li.appendChild(el("span", "c-valor", valor));
+    li.appendChild(el("span", "c-geral", contexto));
+    return li;
+  }
+  function classeTaxa(r) { return r.sessoes < POUCOS ? "poucos" : (r.taxa >= G.taxa ? "" : "fora"); }
+  function dicaTaxa(nome, r) {
+    return [nome, pct(r.taxa) + " de conversão", num(r.sessoes) + " sessões · " + num(r.compras) + " compras"].concat(r.sessoes < POUCOS ? ["Menos de 30 sessões: taxa instável"] : []);
+  }
+  function nomeRecorte() {
+    var partes = [];
+    partes.push(filtro.mes ? MESES_LONGO[filtro.mes - 1] : "todos os meses");
+    partes.push(filtro.vis === "Todos" ? "todos os visitantes" : "visitante " + filtro.vis.toLowerCase());
+    return partes.join(", ");
+  }
+
+  function desenharFerramenta() {
+    var total = somar(filtro.mes, filtro.vis);
+    var cards = document.getElementById("cartoes"); cards.textContent = "";
+    var dif = total.taxa - G.taxa;
+    cards.appendChild(cartao("Sessões no recorte", num(total.sessoes), nomeRecorte()));
+    cards.appendChild(cartao("Compras", num(total.compras), num(100 * total.sessoes / G.sessoes, 1) + "% das sessões da base"));
+    cards.appendChild(cartao("Conversão", pct(total.taxa), isNaN(dif) ? "sem sessões" : (Math.abs(dif) < 0.05 ? "igual à média geral" : (dif > 0 ? "▲ " : "▼ ") + num(Math.abs(dif), 1) + " p.p. " + (dif > 0 ? "acima" : "abaixo") + " da geral (" + pct(G.taxa) + ")")));
+    var zero = somar(filtro.mes, filtro.vis, 2, 0);
+    cards.appendChild(cartao("Sem page value", pct(100 * zero.sessoes / total.sessoes), "das sessões; convertem " + pct(zero.taxa)));
+    var aviso = document.getElementById("aviso");
+    if (total.sessoes === 0) { aviso.hidden = false; aviso.textContent = "Não há sessões neste recorte. Escolha outro mês ou tipo de visitante."; }
+    else if (total.sessoes < 100) { aviso.hidden = false; aviso.textContent = "Este recorte tem só " + num(total.sessoes) + (total.sessoes === 1 ? " sessão. " : " sessões. ") + "Leia as taxas com cuidado: poucos casos mudam muito o resultado."; }
+    else aviso.hidden = true;
+
+    // page value
+    var pv = D.faixas_pv.map(function (f) {
+      var r = somar(filtro.mes, filtro.vis, 2, f.ordem);
+      var nome = f.ordem === 0 ? "Page value zero" : "Quartil " + f.ordem + " (" + f.rotulo + ")";
+      return { valor: r.taxa || 0, rotulo: pct(r.taxa).replace(",0%", "%"), eixo: f.ordem === 0 ? "Zero" : "Q" + f.ordem + "\n" + f.rotulo,
+               classe: f.ordem === 0 ? (r.sessoes < POUCOS ? "poucos" : "fora") : classeTaxa(r),
+               dica: dicaTaxa(nome, r).concat([num(total.sessoes ? 100 * r.sessoes / total.sessoes : 0, 1) + "% das sessões do recorte"]) };
+    });
+    var maxPv = Math.max.apply(null, pv.map(function (p) { return p.valor; }).concat(G.taxa)) * 1.12;
+    desenharColunas(document.getElementById("graf-pv"), document.getElementById("eixo-pv"), pv, maxPv, G.taxa);
+
+    // mês (para o visitante escolhido)
+    var meses = mesesComDados.map(function (m) {
+      var r = somar(m, filtro.vis);
+      return { valor: r.taxa || 0, rotulo: num(r.taxa, 0), eixo: MESES[m - 1],
+               classe: m === filtro.mes ? "marcada" : classeTaxa(r), dica: dicaTaxa(MESES_LONGO[m - 1], r) };
+    });
+    var maxMes = Math.max.apply(null, meses.map(function (m) { return m.valor; }).concat(G.taxa)) * 1.1;
+    desenharColunas(document.getElementById("graf-mes"), document.getElementById("eixo-mes"), meses, maxMes, G.taxa);
+
+    // profundidade
+    var prof = D.faixas_paginas.map(function (f) {
+      var r = somar(filtro.mes, filtro.vis, 3, f.ordem);
+      return { valor: r.taxa || 0, rotulo: num(r.taxa, 0), eixo: f.faixa.replace(" ou mais", "+").replace(" a ", "-"),
+               classe: classeTaxa(r), dica: dicaTaxa(f.faixa + " páginas de produto", r) };
+    });
+    var maxProf = Math.max.apply(null, prof.map(function (p) { return p.valor; }).concat(G.taxa)) * 1.1;
+    desenharColunas(document.getElementById("graf-prof"), document.getElementById("eixo-prof"), prof, maxProf, G.taxa);
+  }
+  legenda(document.getElementById("leg-pv"), [
+    { cor: "var(--cobalto)", texto: "acima da média geral" },
+    { cor: "var(--abaixo)", texto: "abaixo da média geral" },
+    { cor: "var(--marca-texto)", texto: "mês escolhido" },
+    { cor: "repeating-linear-gradient(135deg, #7D8696 0 3px, #A9B0BC 3px 5px)", texto: "menos de 30 sessões" },
+    { classe: "tracejado", texto: "média geral: " + pct(G.taxa) }
+  ]);
+  selMes.addEventListener("change", function () { filtro.mes = +selMes.value; desenharFerramenta(); });
+  alternar(document.getElementById("sel-vis"), function (v) { filtro.vis = v; desenharFerramenta(); });
+
+  // ---------- pergunta 1: bounce e saída ----------
+  function desenharBE(medida) {
+    var linhas = D.bounce_saida.filter(function (b) { return b.medida === medida; });
+    document.getElementById("be-titulo").textContent = "Conversão por faixa (quartil) de taxa de " + (medida === "Bounce" ? "bounce" : "saída") + " das páginas vistas";
+    document.getElementById("be-eixo-titulo").textContent = "Taxa de " + (medida === "Bounce" ? "bounce" : "saída") + " média das páginas da sessão";
+    var itens = linhas.map(function (b) {
+      var faixa = b.rotulo;
+      return { valor: b.taxa_conversao, rotulo: pct(b.taxa_conversao), eixo: b.rotulo.replace(" até ", "\naté "),
+               classe: b.taxa_conversao >= G.taxa ? "" : "fora",
+               dica: [faixa, pct(b.taxa_conversao) + " de conversão", num(b.sessoes) + " sessões (" + pct(b.participacao_pct) + ")"] };
+    });
+    var maxBe = Math.max.apply(null, itens.map(function (i) { return i.valor; }).concat(G.taxa)) * 1.12;
+    desenharColunas(document.getElementById("graf-be"), document.getElementById("eixo-be"), itens, maxBe, G.taxa);
+    legenda(document.getElementById("leg-be"), LEG_MEDIA);
+  }
+  alternar(document.getElementById("medida-be"), desenharBE);
+
+  // ---------- pergunta 2: intervalo de confiança ----------
+  (function () {
+    var T = D.teste;
+    // escala sempre com o zero visível, calculada a partir do intervalo
+    var escalaMin = Math.min(0, Math.floor((T.ic95_min_pp - 1) / 5) * 5), escalaMax = Math.max(0, Math.ceil((T.ic95_max_pp + 1) / 5) * 5);
+    function posX(v) { return (100 * (v - escalaMin) / (escalaMax - escalaMin)) + "%"; }
+    document.getElementById("ic-zero").style.left = posX(0);
+    var esc = document.getElementById("ic-escala");
+    var barra = el("div", "ic-barra"); barra.style.left = posX(T.ic95_min_pp); barra.style.width = (100 * (T.ic95_max_pp - T.ic95_min_pp) / (escalaMax - escalaMin)) + "%";
+    var ponto = el("div", "ic-ponto"); ponto.style.left = posX(T.diferenca_pp); ponto.tabIndex = 0;
+    ponto.setAttribute("role", "img"); ponto.setAttribute("aria-label", "Diferença de " + num(T.diferenca_pp, 1) + " pontos percentuais, IC 95% de " + num(T.ic95_min_pp, 1) + " a " + num(T.ic95_max_pp, 1));
+    ligarDica(ponto, ["Novo menos recorrente", num(T.diferenca_pp, 1) + " pontos percentuais", "IC 95%: " + num(T.ic95_min_pp, 1) + " a " + num(T.ic95_max_pp, 1)]);
+    esc.appendChild(barra); esc.appendChild(ponto);
+    var marcas = document.getElementById("ic-marcas");
+    for (var v = escalaMin; v <= escalaMax; v += 5) marcas.appendChild(el("li", null, v + " p.p."));
+  })();
+
+  // ---------- pergunta 3: tráfego, data especial, fim de semana ----------
+  var visaoQuando = "trafego", incluirPequenas = false;
+  function desenharQuando() {
+    var titulo = document.getElementById("quando-titulo"), itens;
+    document.getElementById("op-pequenas").hidden = visaoQuando !== "trafego";
+    if (visaoQuando === "trafego") {
+      var lista = D.trafego.filter(function (t) { return incluirPequenas || t.fonte_grande; }).sort(function (a, b) { return b.taxa_conversao - a.taxa_conversao; });
+      titulo.textContent = "Conversão por fonte de tráfego · " + lista.length + " fontes";
+      itens = lista.map(function (t) {
+        return { nome: "Fonte " + t.trafego + (t.fonte_grande ? "" : " (poucas sessões)"), valor: t.taxa_conversao, rotulo: pct(t.taxa_conversao), abaixo: t.taxa_conversao < G.taxa,
+                 dica: ["Fonte " + t.trafego, num(t.sessoes) + " sessões (" + pct(t.participacao_pct) + ")", num(t.compras) + " compras"] };
+      });
+    } else if (visaoQuando === "especial") {
+      titulo.textContent = "Conversão pela proximidade de data especial (0 = longe, 1 = no dia de maior chance)";
+      itens = D.especial.map(function (e) {
+        return { nome: e.data_especial === 0 ? "0 · longe de data especial" : num(e.data_especial, 1) + " · perto", valor: e.taxa_conversao, rotulo: pct(e.taxa_conversao), abaixo: e.taxa_conversao < G.taxa,
+                 dica: ["Proximidade " + num(e.data_especial, 1), num(e.sessoes) + " sessões", num(e.compras) + " compras"] };
+      });
+    } else {
+      titulo.textContent = "Conversão em dia útil e fim de semana";
+      itens = D.fds.map(function (f) {
+        return { nome: f.dia, valor: f.taxa_conversao, rotulo: pct(f.taxa_conversao), abaixo: f.taxa_conversao < G.taxa,
+                 dica: [f.dia, num(f.sessoes) + " sessões (" + pct(f.participacao_pct) + ")", num(f.compras) + " compras"] };
+      });
+    }
+    var max = Math.max.apply(null, itens.map(function (i) { return i.valor; }).concat(G.taxa)) * 1.1;
+    desenharBarras(document.getElementById("graf-quando"), itens, max, G.taxa);
+    legenda(document.getElementById("leg-quando"), LEG_MEDIA);
+  }
+  alternar(document.getElementById("visao-quando"), function (v) { visaoQuando = v; desenharQuando(); });
+  document.getElementById("trafego-pequenas").addEventListener("change", function (e) { incluirPequenas = e.target.checked; desenharQuando(); });
+
+  // ---------- tabela ordenável ----------
+  var tab = document.getElementById("tab-trafego"), ord = { campo: "sessoes", asc: false };
+  function desenharTabela() {
+    var corpo = tab.tBodies[0]; corpo.textContent = "";
+    D.trafego.slice().sort(function (a, b) { return (a[ord.campo] - b[ord.campo]) * (ord.asc ? 1 : -1); }).forEach(function (t) {
+      var tr = el("tr");
+      [num(t.trafego), num(t.sessoes), num(t.compras), pct(t.taxa_conversao), pct(t.participacao_pct), pct(t.pct_compras_acumulado)].forEach(function (v) { tr.appendChild(el("td", "num", v)); });
+      corpo.appendChild(tr);
+    });
+    tab.querySelectorAll("th[data-campo]").forEach(function (th) {
+      var ativo = th.dataset.campo === ord.campo;
+      if (ativo) th.setAttribute("aria-sort", ord.asc ? "ascending" : "descending"); else th.removeAttribute("aria-sort");
+      th.querySelector(".seta").textContent = ativo ? (ord.asc ? "▲" : "▼") : "";
+    });
+  }
+  tab.querySelectorAll("th[data-campo]").forEach(function (th) {
+    th.querySelector("button").addEventListener("click", function () {
+      if (ord.campo === th.dataset.campo) ord.asc = !ord.asc; else { ord.campo = th.dataset.campo; ord.asc = false; }
+      desenharTabela();
+    });
+  });
+
+  desenharFerramenta(); desenharBE("Saída"); desenharQuando(); desenharTabela();
+})();
+</script>
+</body>
+</html>
