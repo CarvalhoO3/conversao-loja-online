@@ -1,4 +1,18 @@
 {
+  "destaques": [
+    {
+      "numero": "3,9%",
+      "texto": "compram, entre as sessões que não chegam a página com valor"
+    },
+    {
+      "numero": "11,0 p.p.",
+      "texto": "a mais de conversão do visitante novo (p-valor menor que 0,001)"
+    },
+    {
+      "numero": "15,5%",
+      "texto": "das 12.330 sessões da loja viram compra"
+    }
+  ],
   "texto": {
     "sessoes": "12.330",
     "compras": "1.908",

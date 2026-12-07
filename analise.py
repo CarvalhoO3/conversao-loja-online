@@ -493,7 +493,17 @@ def calcular_numeros(r, teste, duplicadas):
         "É um único ano, então a alta pode não se repetir, e conversão alta não prova que mais mídia "
         "nesse mês dá retorno. Também não contar com aumento de compra só por estar perto de uma data especial.",
     ]
-    return t, conclusoes, recomendacao
+    # os 3 números do cartão do portfólio, das mesmas variáveis do texto
+    destaques = [
+        {"numero": f"{t['taxa_sem_pv']}%",
+         "texto": "compram, entre as sessões que não chegam a página com valor"},
+        {"numero": f"{t['dif_pp']} p.p.",
+         "texto": f"a mais de conversão do visitante novo (p-valor {t['p_valor']})"},
+        {"numero": f"{t['taxa']}%",
+         "texto": f"das {t['sessoes']} sessões da loja viram compra"},
+    ]
+    assert all(len(d["texto"]) <= 70 for d in destaques), "texto de destaque longo demais"
+    return t, conclusoes, recomendacao, destaques
 
 
 # ---------- 5. painel ----------
@@ -587,9 +597,10 @@ def main():
     grafico_bounce_exit(r["07_faixas_bounce_exit"], geral)
     grafico_trafego(r["04_fonte_trafego"], geral)
 
-    t, conclusoes, recomendacao = calcular_numeros(r, teste, duplicadas)
+    t, conclusoes, recomendacao, destaques = calcular_numeros(r, teste, duplicadas)
     (RESULTADOS / "numeros.json").write_text(
-        json.dumps({"texto": t, "conclusoes": conclusoes, "recomendacao": recomendacao},
+        json.dumps({"destaques": destaques, "texto": t, "conclusoes": conclusoes,
+                    "recomendacao": recomendacao},
                    ensure_ascii=False, indent=2), encoding="utf-8")
     (RESULTADOS / "conclusoes.md").write_text(
         "\n".join(f"{i}. {c}" for i, c in enumerate(conclusoes, start=1))
