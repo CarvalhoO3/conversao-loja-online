@@ -58,15 +58,15 @@ LIMITES_PAGINAS = [-1, 0, 5, 10, 20, 40, 80, float("inf")]
 ROTULOS_PAGINAS = ["0", "1 a 5", "6 a 10", "11 a 20", "21 a 40", "41 a 80", "81 ou mais"]
 LINHAS_ESPERADAS = 12_330
 
-AZUL = "#2B45D8"
-CINZA = "#7D8696"
-TEXTO = "#18202D"
+PETROLEO = "#0F6B5C"
+CINZA = "#9A9385"
+TEXTO = "#1F2A24"
 
 plt.rcParams.update({
     "font.size": 11,
     "axes.spines.top": False,
     "axes.spines.right": False,
-    "axes.edgecolor": "#b0b8c1",
+    "axes.edgecolor": "#bdb6a8",
     "axes.titlesize": 13,
     "axes.titleweight": "bold",
     "axes.titlelocation": "left",
@@ -228,6 +228,67 @@ def teste_novo_recorrente(vis):
     return teste.iloc[0]
 
 
+def wilson(compras, sessoes, z=1.96):
+    """Intervalo de Wilson para uma proporção (em %). Fica dentro de 0 a 100 mesmo com taxa baixa."""
+    p = compras / sessoes
+    centro = (p + z * z / (2 * sessoes)) / (1 + z * z / sessoes)
+    meia = z * math.sqrt(p * (1 - p) / sessoes + z * z / (4 * sessoes ** 2)) / (1 + z * z / sessoes)
+    return 100 * (centro - meia), 100 * (centro + meia)
+
+
+def intervalos_page_value(pv):
+    """IC 95% da conversão das sessões sem e com page value (contagens da consulta 06)."""
+    grupos = {"Sem page value": pv[pv["ordem"] == 0], "Com page value": pv[pv["ordem"] > 0]}
+    linhas = []
+    for nome, df in grupos.items():
+        sessoes, compras = int(df["sessoes"].sum()), int(df["compras"].sum())
+        ic = wilson(compras, sessoes)
+        linhas.append({"grupo": nome, "sessoes": sessoes, "compras": compras,
+                       "taxa_pct": round(100 * compras / sessoes, 2),
+                       "ic95_min_pct": round(ic[0], 2), "ic95_max_pct": round(ic[1], 2)})
+    tabela = pd.DataFrame(linhas)
+    tabela.to_csv(RESULTADOS / "12_intervalos_page_value.csv", index=False, encoding="utf-8-sig")
+    print(f"\nIntervalos de 95% (Wilson)\n{tabela.to_string(index=False)}")
+    return tabela.set_index("grupo")
+
+
+def teste_por_mes(por_mes):
+    """Novo x recorrente controlando o mês: razão de chances de Mantel-Haenszel,
+    IC 95% de Robins-Breslow-Greenland e qui-quadrado de Cochran-Mantel-Haenszel
+    (sem correção de continuidade). Meses sem um dos dois tipos não entram."""
+    m = por_mes[(por_mes["novo_sessoes"] > 0) & (por_mes["rec_sessoes"] > 0)]
+    a = m["novo_compras"].to_numpy(dtype=float)
+    b = m["novo_sessoes"].to_numpy(dtype=float) - a
+    c = m["rec_compras"].to_numpy(dtype=float)
+    d = m["rec_sessoes"].to_numpy(dtype=float) - c
+    n = a + b + c + d
+    r, s = a * d / n, b * c / n
+    p, q = (a + d) / n, (b + c) / n
+    razao = r.sum() / s.sum()
+    var_log = ((p * r).sum() / (2 * r.sum() ** 2)
+               + (p * s + q * r).sum() / (2 * r.sum() * s.sum())
+               + (q * s).sum() / (2 * s.sum() ** 2))
+    erro = math.sqrt(var_log)
+    n1, n0, m1, m0 = a + b, c + d, a + c, b + d
+    esperado = n1 * m1 / n
+    variancia = n1 * n0 * m1 * m0 / (n ** 2 * (n - 1))
+    qui2 = float((a - esperado).sum() ** 2 / variancia.sum())
+    bruta = (a.sum() * d.sum()) / (b.sum() * c.sum())
+    tabela = pd.DataFrame([{
+        "meses_usados": len(m),
+        "razao_chances_bruta": round(bruta, 2),
+        "razao_chances_mh": round(razao, 2),
+        "ic95_min": round(math.exp(math.log(razao) - 1.96 * erro), 2),
+        "ic95_max": round(math.exp(math.log(razao) + 1.96 * erro), 2),
+        "qui_quadrado_cmh": round(qui2, 1),
+        "p_valor": math.erfc(math.sqrt(qui2 / 2)),
+        "meses_novo_maior": int((m["taxa_novo"] > m["taxa_rec"]).sum()),
+    }])
+    tabela.to_csv(RESULTADOS / "13_teste_por_mes.csv", index=False, encoding="utf-8-sig")
+    print(f"\nNovo x recorrente dentro do mês (Mantel-Haenszel)\n{tabela.to_string(index=False)}")
+    return tabela.iloc[0]
+
+
 # ---------- 3. gráficos ----------
 
 def salvar(fig, nome):
@@ -243,7 +304,7 @@ def colunas(ax, rotulos, valores, cores, texto_valor, media=None):
     ax.set_xticks(range(len(valores)))
     ax.set_xticklabels(rotulos)
     ax.set_ylim(0, max(valores) * 1.2)
-    ax.grid(axis="y", color="#e6e9ed")
+    ax.grid(axis="y", color="#ece6da")
     ax.set_axisbelow(True)
     if media is not None:
         ax.axhline(media, color=TEXTO, linewidth=1, linestyle=(0, (3, 3)), zorder=3)
@@ -255,7 +316,7 @@ def grafico_page_value(pv, geral):
     positivos = pv[pv["ordem"] > 0]
     rotulos = ["Zero"] + [f"{f}\n{r}" for f, r in zip(
         positivos["faixa"], rotulos_faixas(list(positivos["valor_max"]), 2))]
-    cores = [CINZA] + [AZUL] * (len(pv) - 1)
+    cores = [CINZA] + [PETROLEO] * (len(pv) - 1)
     fig, ax = plt.subplots(figsize=(9, 4.6))
     textos = [f"{br(t)}%\n({br(p)}% das sessões)" for t, p in zip(pv["taxa_conversao"], pv["participacao_pct"])]
     colunas(ax, rotulos, pv["taxa_conversao"], cores, textos, media=geral["taxa_conversao"])
@@ -268,7 +329,7 @@ def grafico_page_value(pv, geral):
 
 def grafico_mes(mes, geral):
     fig, ax = plt.subplots(figsize=(9, 4.2))
-    cores = [AZUL if t >= geral["taxa_conversao"] else CINZA for t in mes["taxa_conversao"]]
+    cores = [PETROLEO if t >= geral["taxa_conversao"] else CINZA for t in mes["taxa_conversao"]]
     colunas(ax, mes["mes_nome"], mes["taxa_conversao"], cores,
             [br(t) for t in mes["taxa_conversao"]], media=geral["taxa_conversao"])
     ax.set_ylabel("% das sessões que compraram")
@@ -281,7 +342,7 @@ def grafico_visitante(vis, teste):
     df = vis[vis["visitante"] != "Outro"]
     fig, ax = plt.subplots(figsize=(7, 3.6))
     # cor pelo nome: o visitante novo é o destaque
-    cores = [AZUL if v == "Novo" else CINZA for v in df["visitante"]]
+    cores = [PETROLEO if v == "Novo" else CINZA for v in df["visitante"]]
     ax.barh(range(len(df)), df["taxa_conversao"], color=cores, height=0.55)
     ax.set_yticks(range(len(df)))
     ax.set_yticklabels([f"{v}\n({inteiro(s)} sessões)" for v, s in zip(df["visitante"], df["sessoes"])])
@@ -299,7 +360,7 @@ def grafico_visitante(vis, teste):
 
 def grafico_profundidade(prof, geral):
     fig, ax = plt.subplots(figsize=(9, 4.2))
-    cores = [AZUL if t >= geral["taxa_conversao"] else CINZA for t in prof["taxa_conversao"]]
+    cores = [PETROLEO if t >= geral["taxa_conversao"] else CINZA for t in prof["taxa_conversao"]]
     colunas(ax, prof["faixa"], prof["taxa_conversao"], cores,
             [br(t) for t in prof["taxa_conversao"]], media=geral["taxa_conversao"])
     ax.set_xlabel("Páginas de produto vistas na sessão")
@@ -313,7 +374,7 @@ def grafico_bounce_exit(be, geral):
     for ax, medida in zip(eixos, ["Bounce", "Saída"]):
         df = be[be["medida"] == medida]
         rotulos = [r.replace(" até ", "\naté ") for r in rotulos_faixas(list(df["taxa_max_pct"]), 2, "%")]
-        cores = [AZUL if t >= geral["taxa_conversao"] else CINZA for t in df["taxa_conversao"]]
+        cores = [PETROLEO if t >= geral["taxa_conversao"] else CINZA for t in df["taxa_conversao"]]
         colunas(ax, rotulos, df["taxa_conversao"], cores,
                 [f"{br(t)}%" for t in df["taxa_conversao"]], media=geral["taxa_conversao"])
         ax.set_title(f"Taxa de {medida.lower()} das páginas vistas", fontsize=11.5)
@@ -326,7 +387,7 @@ def grafico_bounce_exit(be, geral):
 def grafico_trafego(traf, geral):
     df = traf[traf["fonte_grande"] == 1].sort_values("taxa_conversao", ascending=False)
     fig, ax = plt.subplots(figsize=(9, 4.4))
-    cores = [AZUL if t >= geral["taxa_conversao"] else CINZA for t in df["taxa_conversao"]]
+    cores = [PETROLEO if t >= geral["taxa_conversao"] else CINZA for t in df["taxa_conversao"]]
     colunas(ax, [f"fonte {t}" for t in df["trafego"]], df["taxa_conversao"], cores,
             [br(t) for t in df["taxa_conversao"]], media=geral["taxa_conversao"])
     ax.tick_params(axis="x", labelrotation=45)
@@ -337,7 +398,7 @@ def grafico_trafego(traf, geral):
 
 # ---------- 4. números e conclusões ----------
 
-def calcular_numeros(r, teste, duplicadas):
+def calcular_numeros(r, teste, duplicadas, ic_pv, mh):
     g = r["00_visao_geral"].iloc[0]
     mes = r["01_conversao_por_mes"]
     vis = r["02_conversao_por_visitante"].set_index("visitante")
@@ -381,6 +442,11 @@ def calcular_numeros(r, teste, duplicadas):
         ic_lado, resposta_vis = "abaixo de zero: o novo converte menos nesta base", "Não, compra menos."
     else:
         ic_lado, resposta_vis = "passa pelo zero: a diferença pode ser acaso", "Não dá para dizer."
+    # o texto diz que o novo continua à frente dentro do mês: o script confere antes de escrever
+    assert mh["ic95_min"] > 1, "dentro do mês o novo deixou de converter mais"
+    # as taxas do texto (consulta 00) e as dos intervalos (consulta 06) vêm de contas diferentes
+    assert abs(ic_pv.loc["Sem page value", "taxa_pct"] - g["taxa_sem_page_value"]) <= 0.05
+    assert abs(ic_pv.loc["Com page value", "taxa_pct"] - g["taxa_com_page_value"]) <= 0.05
 
     t = {
         "sessoes": inteiro(g["sessoes"]),
@@ -445,6 +511,20 @@ def calcular_numeros(r, teste, duplicadas):
         "prof_ate5_pct": br(prof_ate5_pct),
         "prof_ate5_taxa": br(prof_ate5_taxa),
         "prof_mais40_taxa": br(prof_mais40_taxa),
+        "sem_pv_ic_min": br(ic_pv.loc["Sem page value", "ic95_min_pct"]),
+        "sem_pv_ic_max": br(ic_pv.loc["Sem page value", "ic95_max_pct"]),
+        "com_pv_ic_min": br(ic_pv.loc["Com page value", "ic95_min_pct"]),
+        "com_pv_ic_max": br(ic_pv.loc["Com page value", "ic95_max_pct"]),
+        "sem_pv_sessoes": inteiro(ic_pv.loc["Sem page value", "sessoes"]),
+        "sem_pv_compras": inteiro(ic_pv.loc["Sem page value", "compras"]),
+        "rc_bruta": br(mh["razao_chances_bruta"], 2),
+        "rc_mh": br(mh["razao_chances_mh"], 2),
+        "rc_mh_ic_min": br(mh["ic95_min"], 2),
+        "rc_mh_ic_max": br(mh["ic95_max"], 2),
+        "qui2_cmh": br(mh["qui_quadrado_cmh"]),
+        "p_valor_cmh": "menor que 0,001" if mh["p_valor"] < 0.001 else br(mh["p_valor"], 3),
+        "mh_meses": inteiro(mh["meses_usados"]),
+        "mh_meses_novo_maior": inteiro(mh["meses_novo_maior"]),
     }
 
     conclusoes = [
@@ -452,15 +532,19 @@ def calcular_numeros(r, teste, duplicadas):
         f"uma taxa de {t['taxa']}%. A base cobre {t['meses']} meses (não tem {t['meses_faltando']}).",
         f"Onde a sessão se perde (diagnóstico): {t['pct_sem_pv']}% das sessões nunca passaram por uma página "
         f"com page value (valor ligado a compras no Google Analytics), e só {t['taxa_sem_pv']}% "
-        f"delas compraram. Nas sessões com valor maior que zero a taxa é {t['taxa_com_pv']}%, e "
+        f"delas compraram (intervalo de 95%: {t['sem_pv_ic_min']}% a {t['sem_pv_ic_max']}%). Nas sessões com "
+        f"valor maior que zero a taxa é {t['taxa_com_pv']}% ({t['com_pv_ic_min']}% a {t['com_pv_ic_max']}%), e "
         f"elas concentram {t['pct_compras_com_pv']}% das compras. No quartil mais alto "
         f"(page value acima de {t['pv_q4_min']}) a conversão chega a {t['pv_q4_taxa']}%. A relação é em "
         f"parte circular: quem compra passa pelas páginas de compra, e são elas que recebem page value.",
         f"Visitante novo e recorrente: o novo converte {t['novo_taxa']}% contra {t['rec_taxa']}% do recorrente, "
         f"uma diferença de {t['dif_pp']} pontos percentuais (intervalo de confiança de 95%: "
         f"{t['ic_min']} a {t['ic_max']}, {t['ic_lado']}). O qui-quadrado deu {t['qui2']} (p-valor {t['p_valor']}). "
-        f"Os recorrentes são {t['rec_pct']}% das sessões. É associação, não causa: o teste não "
-        f"controla mês nem fonte de tráfego.",
+        f"Os recorrentes são {t['rec_pct']}% das sessões. Comparando dentro do mesmo mês (Mantel-Haenszel, "
+        f"{t['mh_meses']} meses), a razão de chances do novo fica em {t['rc_mh']} (intervalo de 95%: "
+        f"{t['rc_mh_ic_min']} a {t['rc_mh_ic_max']}), perto da bruta de {t['rc_bruta']}, e o novo converte mais em "
+        f"{t['mh_meses_novo_maior']} dos {t['mh_meses']} meses. O mês explica pouco da diferença; a fonte de "
+        f"tráfego segue sem controle, e nada disso diz por que o novo compra mais.",
         f"Mês: {t['melhor_mes']} tem a maior conversão ({t['melhor_mes_taxa']}%) e sozinho responde "
         f"por {t['melhor_mes_pct_compras']}% das compras; {t['pior_mes']} tem a menor ({t['pior_mes_taxa']}%). "
         f"{t['maior_mes'].capitalize()} é o mês com mais sessões ({t['maior_mes_pct']}%), mas converte "
@@ -477,7 +561,7 @@ def calcular_numeros(r, teste, duplicadas):
         f"Nas sessões que passam por páginas de muita saída (quartil mais alto, acima de {t['saida_q_alto_min']}%) "
         f"a conversão é {t['saida_q_alto_taxa']}%, contra {t['saida_q_baixo_taxa']}% no quartil mais baixo. "
         f"No bounce, o quartil mais alto (acima de {t['bounce_q_alto_lim']}%) converte {t['bounce_q_alto_taxa']}%. "
-        f"São sinais de onde olhar, não prova de que essas páginas afastam o cliente.",
+        f"Isso aponta onde olhar. Para saber se essas páginas afastam o cliente, só testando mudanças nelas.",
     ]
     recomendacao = [
         f"Usar o page value como diagnóstico do funil: {t['pct_sem_pv']}% das sessões não chegam a nenhuma "
@@ -550,17 +634,17 @@ def gerar_painel(t, recomendacao, r, teste):
 
 def imagem_linkedin(t, pv, geral):
     """Imagem 1080x1350 para o post: número principal, gráfico que prova e assinatura."""
-    papel, folha = "#ECEEE9", "#F7F8F5"
+    papel, folha = "#F6F1E7", "#FFFDF8"
     fig = plt.figure(figsize=(7.2, 9), dpi=150, facecolor=papel)
     fig.text(0.07, 0.94, "Conversão de uma loja online · " + t["sessoes"] + " sessões",
-             fontsize=11, color="#475163", fontweight="bold", va="top")
+             fontsize=11, color="#4F5A52", fontweight="bold", va="top")
     fig.text(0.07, 0.895, t["taxa_sem_pv"] + "%", fontsize=64, fontweight="bold", color=TEXTO, va="top")
     fig.text(0.07, 0.735, "das sessões que nunca chegam a uma página\ncom valor de compra terminam em compra.\n"
              f"Elas são {t['pct_sem_pv']}% do total. Com valor, a taxa vai a {t['taxa_com_pv']}%.",
              fontsize=13.5, color=TEXTO, va="top", linespacing=1.45)
     ax = fig.add_axes([0.09, 0.14, 0.84, 0.43], facecolor=folha)
     rotulos = ["Zero"] + [f"Q{int(o)}" for o in pv["ordem"] if o > 0]
-    cores = [CINZA] + [AZUL] * (len(pv) - 1)
+    cores = [CINZA] + [PETROLEO] * (len(pv) - 1)
     ax.bar(range(len(pv)), pv["taxa_conversao"], color=cores, width=0.66)
     for x, v in enumerate(pv["taxa_conversao"]):
         ax.text(x, v + pv["taxa_conversao"].max() * 0.025, f"{br(v)}%", ha="center", fontsize=12, fontweight="bold", color=TEXTO)
@@ -574,7 +658,7 @@ def imagem_linkedin(t, pv, geral):
     ax.spines["left"].set_visible(False)
     ax.set_title("% de sessões que compraram, por faixa de page value", fontsize=12.5, loc="left", pad=10)
     fig.text(0.09, 0.085, "Zero e quartis das sessões com valor. Dados: UCI, Sakar et al. (2019), CC BY 4.0.",
-             fontsize=9, color="#475163")
+             fontsize=9, color="#4F5A52")
     fig.text(0.07, 0.035, "Luan Carvalho · github.com/CarvalhoO3/conversao-loja-online",
              fontsize=12, fontweight="bold", color=TEXTO)
     fig.savefig(PASTA / "linkedin-imagem.png", dpi=150, facecolor=papel)
@@ -588,6 +672,8 @@ def main():
     r = rodar_consultas(con)
     con.close()
     teste = teste_novo_recorrente(r["02_conversao_por_visitante"])
+    ic_pv = intervalos_page_value(r["06_faixas_page_value"])
+    mh = teste_por_mes(r["11_novo_recorrente_por_mes"])
 
     geral = r["00_visao_geral"].iloc[0]
     grafico_page_value(r["06_faixas_page_value"], geral)
@@ -597,7 +683,7 @@ def main():
     grafico_bounce_exit(r["07_faixas_bounce_exit"], geral)
     grafico_trafego(r["04_fonte_trafego"], geral)
 
-    t, conclusoes, recomendacao, destaques = calcular_numeros(r, teste, duplicadas)
+    t, conclusoes, recomendacao, destaques = calcular_numeros(r, teste, duplicadas, ic_pv, mh)
     (RESULTADOS / "numeros.json").write_text(
         json.dumps({"destaques": destaques, "texto": t, "conclusoes": conclusoes,
                     "recomendacao": recomendacao},

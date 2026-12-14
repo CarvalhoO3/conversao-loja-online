@@ -5,29 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Onde a loja online perde o cliente | Luan Carvalho</title>
 <meta name="description" content="Painel com $sessoes sessões de uma loja online: conversão por mês, tipo de visitante, page value, bounce, saída e fonte de tráfego.">
-<meta name="theme-color" content="#ECEEE9">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='16' width='6' height='12' fill='%2318202D'/%3E%3Crect x='13' y='9' width='6' height='19' fill='%23F2C230'/%3E%3Crect x='22' y='4' width='6' height='24' fill='%2318202D'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&display=swap">
+<meta name="theme-color" content="#F6F1E7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='16' width='6' height='12' fill='%231F2A24'/%3E%3Crect x='13' y='9' width='6' height='19' fill='%23D9653B'/%3E%3Crect x='22' y='4' width='6' height='24' fill='%230F6B5C'/%3E%3C/svg%3E">
 <style>
-/* Mesma família visual do portfólio (carvalhoo3.github.io): papel frio, tinta grafite,
-   cobalto para ação e marca-texto amarelo só no dado que importa.
-   Detalhe próprio deste painel: a faixa "de cada 100 sessões". */
+/* Identidade deste painel: memorando impresso. Papel creme, tinta verde-escura,
+   petróleo para os dados acima da média e terracota (carimbo) só no dado que importa.
+   Títulos em serifa do sistema, texto em sans do sistema: nenhuma fonte externa. */
 :root {
-  --papel: #ECEEE9;
-  --papel-2: #E1E5DE;
-  --folha: #F7F8F5;
-  --tinta: #18202D;
-  --grafite: #475163;
-  --linha: rgba(24, 32, 45, 0.16);
-  --linha-forte: rgba(24, 32, 45, 0.32);
-  --cobalto: #2B45D8;
-  --cobalto-escuro: #1F34AE;
-  --marca-texto: #F2C230;
-  --abaixo: #7D8696;
+  --papel: #F6F1E7;
+  --papel-2: #EAE2D2;
+  --folha: #FFFDF8;
+  --tinta: #1F2A24;
+  --grafite: #4F5A52;
+  --linha: rgba(31, 42, 36, 0.16);
+  --linha-forte: rgba(31, 42, 36, 0.32);
+  --cobalto: #0F6B5C;
+  --cobalto-escuro: #0A5246;
+  --marca-texto: #E8915F;
+  --carimbo: #B4492A;
+  --abaixo: #9A9385;
 
-  --fonte: "Schibsted Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --fonte: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fonte-titulo: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   --texto: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
   --pequeno: 0.875rem;
   --mini: 0.8125rem;
@@ -56,7 +55,7 @@ td.num { font-variant-numeric: tabular-nums; }
 a { color: var(--cobalto); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 a:hover { color: var(--cobalto-escuro); text-decoration-thickness: 2px; }
 :focus-visible { outline: 3px solid var(--cobalto); outline-offset: 3px; border-radius: 2px; }
-h1, h2, h3 { margin: 0; line-height: 1.08; font-weight: 750; letter-spacing: -0.025em; text-wrap: balance; }
+h1, h2, h3 { margin: 0; line-height: 1.1; font-family: var(--fonte-titulo); font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
 p { margin: 0 0 1em; max-width: 64ch; text-wrap: pretty; }
 .pular { position: absolute; left: 1rem; top: -4rem; z-index: 30; background: var(--tinta); color: var(--papel); padding: 0.75rem 1rem; text-decoration: none; }
 .pular:focus { top: 1rem; color: var(--papel); }
@@ -85,13 +84,18 @@ p { margin: 0 0 1em; max-width: 64ch; text-wrap: pretty; }
 
 /* Topo */
 .topo { padding: clamp(2rem, 1.5rem + 3vw, 4rem) 0 0; }
-.sobrelinha { margin: 0 0 0.9rem; font-size: var(--pequeno); font-weight: 600; color: var(--grafite); }
-.topo h1 { font-size: var(--display); letter-spacing: -0.045em; line-height: 0.98; max-width: 20ch; margin-bottom: 1.1rem; }
+.topo h1 { font-size: var(--display); letter-spacing: -0.02em; line-height: 1.02; max-width: 20ch; margin-bottom: 1.1rem; }
 .lide { font-size: clamp(1.0625rem, 0.95rem + 0.6vw, 1.3125rem); line-height: 1.45; max-width: 52ch; }
 .grifo {
-  background: linear-gradient(transparent 58%, var(--marca-texto) 58%, var(--marca-texto) 92%, transparent 92%);
+  background: linear-gradient(transparent 64%, color-mix(in srgb, var(--marca-texto) 55%, transparent) 64%);
   padding: 0 0.06em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
+
+/* Cabeçalho de memorando */
+.memo-cabeca { display: grid; gap: 0.2rem; margin: 0 0 1.5rem; padding: 0 0 1rem; border-bottom: 2px solid var(--tinta); max-width: 36rem; font-size: var(--pequeno); }
+.memo-cabeca div { display: grid; grid-template-columns: 4rem 1fr; gap: 0.75rem; }
+.memo-cabeca dt { font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.75rem; color: var(--carimbo); padding-top: 0.15em; }
+.memo-cabeca dd { margin: 0; color: var(--tinta); }
 
 /* Assinatura: de cada 100 sessões */
 .cem { margin: 2.25rem 0 0; padding: clamp(1.25rem, 1rem + 1.5vw, 2rem); background: var(--folha); border: 1px solid var(--linha); border-radius: var(--raio); }
@@ -100,7 +104,7 @@ p { margin: 0 0 1em; max-width: 64ch; text-wrap: pretty; }
 .faixa > span { display: block; height: 100%; }
 .p-resolveu { background: var(--marca-texto); }
 .p-nao { background: var(--tinta); }
-.p-silencio { background: repeating-linear-gradient(135deg, var(--papel-2) 0 6px, #C5CBC0 6px 8px); box-shadow: inset 0 0 0 1px var(--linha); }
+.p-silencio { background: repeating-linear-gradient(135deg, var(--papel-2) 0 6px, #CFC5B1 6px 8px); box-shadow: inset 0 0 0 1px var(--linha); }
 @keyframes crescer { from { transform: scaleX(0); } to { transform: none; } }
 .faixa-legenda { display: grid; gap: 0.75rem 1.5rem; margin: 1rem 0 0; padding: 0; list-style: none; }
 .faixa-legenda li { display: grid; grid-template-columns: 0.9rem 1fr; gap: 0.6rem; align-items: start; font-size: var(--pequeno); color: var(--grafite); line-height: 1.4; }
@@ -201,7 +205,7 @@ button.barra { cursor: pointer; }
 .dica {
   position: fixed; z-index: 40; left: 0; top: 0; pointer-events: none; max-width: min(18rem, calc(100vw - 2rem));
   padding: 0.6rem 0.75rem; border-radius: var(--raio); background: var(--tinta); color: var(--papel);
-  font-size: var(--mini); line-height: 1.45; box-shadow: 0 8px 24px rgba(24, 32, 45, 0.22);
+  font-size: var(--mini); line-height: 1.45; box-shadow: 0 8px 24px rgba(31, 42, 36, 0.22);
   opacity: 0; transition: opacity 120ms;
 }
 .dica.visivel { opacity: 1; }
@@ -279,7 +283,7 @@ details.ver-tabela summary:hover { text-decoration: underline; }
 .aviso[hidden] { display: none; }
 .mini-graficos { display: grid; gap: 1.5rem; margin-top: 1.5rem; }
 @media (min-width: 70rem) { .mini-graficos { grid-template-columns: 1fr 1fr; } }
-.coluna-cheia.poucos { background: repeating-linear-gradient(135deg, var(--abaixo) 0 4px, #A9B0BC 4px 7px); }
+.coluna-cheia.poucos { background: repeating-linear-gradient(135deg, var(--abaixo) 0 4px, #C4BDAF 4px 7px); }
 .coluna-cheia.marcada { background: var(--marca-texto); box-shadow: inset 0 0 0 1.5px var(--tinta); }
 .coluna-media { position: absolute; left: -2px; right: -2px; height: 0; border-top: 2px dashed var(--tinta); pointer-events: none; }
 .colunas { position: relative; }
@@ -317,7 +321,7 @@ th.num .th-texto { text-align: right; }
 
 <header class="cabecalho">
   <a class="marca" href="https://carvalhoo3.github.io/" aria-label="Luan Carvalho, voltar ao portfólio">
-    <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="16" width="6" height="12" fill="currentColor"/><rect x="13" y="9" width="6" height="19" fill="#F2C230"/><rect x="22" y="4" width="6" height="24" fill="currentColor"/></svg>
+    <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="16" width="6" height="12" fill="currentColor"/><rect x="13" y="9" width="6" height="19" fill="#D9653B"/><rect x="22" y="4" width="6" height="24" fill="currentColor"/></svg>
     <span>Luan Carvalho <small>· memorando</small></span>
   </a>
   <nav aria-label="Seções do painel">
@@ -333,9 +337,13 @@ th.num .th-texto { text-align: right; }
 
 <main id="conteudo" class="miolo">
   <section class="topo" aria-labelledby="titulo">
-    <p class="sobrelinha">Memorando para quem cuida do funil: $sessoes sessões de uma loja online em 1 ano</p>
+    <dl class="memo-cabeca" aria-label="Cabeçalho do memorando">
+      <div><dt>Para</dt><dd>quem cuida do funil da loja</dd></div>
+      <div><dt>De</dt><dd>Luan Carvalho</dd></div>
+      <div><dt>Base</dt><dd>$sessoes sessões em 1 ano, $compras compras</dd></div>
+    </dl>
     <h1 id="titulo">Onde a loja online perde o cliente</h1>
-    <p class="lide">De cada 100 sessões, $pct_sem_pv nunca chegam a uma página com valor de compra, e <span class="grifo">só $taxa_sem_pv% dessas sessões compram</span>. Quando a sessão passa por uma página com valor, a conversão sobe para $taxa_com_pv%.</p>
+    <p class="lide">De cada 100 sessões, $pct_sem_pv nunca chegam a uma página com valor de compra, e <span class="grifo">só $taxa_sem_pv% dessas sessões compram</span> (intervalo de 95%: $sem_pv_ic_min% a $sem_pv_ic_max%). Quando a sessão passa por uma página com valor, a conversão sobe para $taxa_com_pv% ($com_pv_ic_min% a $com_pv_ic_max%).</p>
 
     <div class="cem" role="group" aria-labelledby="cem-titulo">
       <h2 id="cem-titulo">De cada 100 sessões da loja</h2>
@@ -349,7 +357,7 @@ th.num .th-texto { text-align: right; }
         <li><i class="p-valor"></i><span><b>$pct_valor_sem_compra</b> passaram por página com valor e não compraram</span></li>
         <li><i class="p-silencio"></i><span><b>$pct_sem_valor_sem_compra</b> nunca passaram por página com valor e não compraram</span></li>
       </ul>
-      <p class="cem-nota">Page value é a medida do Google Analytics para o valor médio das páginas vistas antes de uma compra. As sessões com valor maior que zero concentram <strong>$pct_compras_com_pv% das compras</strong>. A relação é em parte circular: quem compra passa pelo checkout, e é ele que recebe page value. Leia como diagnóstico de onde a sessão para, não como causa.</p>
+      <p class="cem-nota">Page value é a medida do Google Analytics para o valor médio das páginas vistas antes de uma compra. As sessões com valor maior que zero concentram <strong>$pct_compras_com_pv% das compras</strong>. A relação é em parte circular: quem compra passa pelo checkout, e é ele que recebe page value. Por isso uso este número para achar onde a sessão para, e o efeito de qualquer mudança fica para um teste A/B.</p>
     </div>
 
     <ul class="indicadores" aria-label="Indicadores do período">
@@ -393,7 +401,7 @@ th.num .th-texto { text-align: right; }
         <div class="legenda-media" id="leg-pv"></div>
         <div class="mini-graficos">
           <div>
-            <p class="painel-titulo">Conversão por mês<span>Para o tipo de visitante escolhido. O mês escolhido fica em amarelo.</span></p>
+            <p class="painel-titulo">Conversão por mês<span>Para o tipo de visitante escolhido. O mês escolhido fica em laranja.</span></p>
             <ul class="colunas" id="graf-mes" aria-label="Conversão por mês"></ul>
             <ul class="eixo" id="eixo-mes" aria-hidden="true"></ul>
           </div>
@@ -413,7 +421,7 @@ th.num .th-texto { text-align: right; }
     <div class="secao-cabeca">
       <span class="num">Pergunta 1</span>
       <h2 id="s2">Por quais páginas passam as sessões que não compram?</h2>
-      <p class="resposta">Por páginas de muita saída e muito bounce. Sessões no quartil mais alto de saída (acima de $saida_q_alto_min%) convertem <strong>$saida_q_alto_taxa%</strong>, contra $saida_q_baixo_taxa% no quartil mais baixo. É um diagnóstico de onde olhar: não prova que essas páginas afastam o cliente.</p>
+      <p class="resposta">Por páginas de muita saída e muito bounce. Sessões no quartil mais alto de saída (acima de $saida_q_alto_min%) convertem <strong>$saida_q_alto_taxa%</strong>, contra $saida_q_baixo_taxa% no quartil mais baixo. Isso diz onde olhar primeiro. Se essas páginas afastam o cliente, só um teste nelas mostra.</p>
       <p class="apoio">No bounce, o quartil mais alto (acima de $bounce_q_alto_lim%) converte $bounce_q_alto_taxa%. Como $pct_bounce_zero% das sessões têm bounce zero, nenhuma cai no primeiro quartil: o primeiro grupo vai até $bounce_q_baixo_max% e junta $bounce_q_baixo_pct% das sessões.</p>
     </div>
     <div class="painel">
@@ -438,10 +446,11 @@ th.num .th-texto { text-align: right; }
       <span class="num">Pergunta 2 · teste estatístico</span>
       <h2 id="s3">O visitante novo compra mais que o recorrente?</h2>
       <p class="resposta">$resposta_vis O novo converte <strong>$novo_taxa%</strong> e o recorrente $rec_taxa%: $dif_pp pontos a mais, com intervalo de confiança de 95% de $ic_min a $ic_max pontos.</p>
-      <p class="apoio">Qui-quadrado de $qui2 com 1 grau de liberdade (p-valor $p_valor). O recorrente vê em média $rec_paginas páginas de produto, contra $novo_paginas do novo: navega mais e compra menos. É associação: o teste não controla mês nem fonte de tráfego.</p>
+      <p class="apoio">Qui-quadrado de $qui2 com 1 grau de liberdade (p-valor $p_valor). O recorrente vê em média $rec_paginas páginas de produto, contra $novo_paginas do novo: navega mais e compra menos.</p>
+      <p class="apoio">Como o novo podia estar concentrado nos meses bons, refiz a comparação dentro de cada mês (Mantel-Haenszel, $mh_meses meses). A razão de chances do novo ficou em <strong>$rc_mh</strong> (intervalo de 95%: $rc_mh_ic_min a $rc_mh_ic_max), perto da bruta de $rc_bruta, e o novo converte mais em $mh_meses_novo_maior dos $mh_meses meses. A fonte de tráfego segue sem controle.</p>
     </div>
     <div class="painel">
-      <p class="painel-titulo">Diferença de conversão, novo menos recorrente<span>Ponto amarelo: diferença observada. Faixa azul: intervalo de confiança de 95%. A linha tracejada é o zero (sem diferença).</span></p>
+      <p class="painel-titulo">Diferença de conversão, novo menos recorrente<span>Ponto laranja: diferença observada. Faixa verde: intervalo de confiança de 95%. A linha tracejada é o zero (sem diferença).</span></p>
       <div class="ic" role="img" aria-label="Diferença de $dif_pp pontos percentuais, intervalo de confiança de 95% de $ic_min a $ic_max pontos">
         <div class="ic-escala" id="ic-escala">
           <div class="ic-eixo"></div>
@@ -449,12 +458,12 @@ th.num .th-texto { text-align: right; }
         </div>
         <ul class="ic-marcas so-com-js" id="ic-marcas" aria-hidden="true"></ul>
       </div>
-      <dl class="feito teste" aria-label="O teste em português simples">
+      <dl class="feito teste" aria-label="Como ler o teste">
         <div><dt>Pergunta</dt><dd>A diferença entre $novo_taxa% e $rec_taxa% pode ser só acaso de amostra?</dd></div>
         <div><dt>Hipótese nula</dt><dd>Novo e recorrente compram na mesma taxa; a diferença vista seria sorte.</dd></div>
         <div><dt>p-valor</dt><dd>Se as taxas fossem iguais, a chance de aparecer uma diferença deste tamanho ou maior só por acaso seria <strong>$p_valor</strong>. Quanto menor, menos plausível é a hipótese nula.</dd></div>
         <div><dt>Intervalo de 95%</dt><dd>A diferença real deve ficar entre <strong>$ic_min e $ic_max pontos</strong>. O intervalo fica $ic_lado.</dd></div>
-        <div><dt>Limite</dt><dd>O teste mostra que a diferença existe nesta base, não o porquê. Mês e fonte de tráfego podem explicar parte dela.</dd></div>
+        <div><dt>Limite</dt><dd>O teste mostra que a diferença existe nesta base e que o mês explica pouco dela. O porquê fica em aberto, e a fonte de tráfego pode explicar parte.</dd></div>
       </dl>
       <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela de conversão por tipo de visitante" style="margin-top: 1.25rem">
         <table>
@@ -516,7 +525,7 @@ th.num .th-texto { text-align: right; }
     <div class="secao-cabeca">
       <span class="num">Resposta</span>
       <h2 id="s5">O que a loja faria com isso</h2>
-      <p class="apoio">Quatro ações, cada uma ligada a um número desta página. Os dados mostram associação; o efeito de cada ação precisa ser medido com teste A/B.</p>
+      <p class="apoio">Quatro ações, cada uma ligada a um número desta página. Os dados mostram onde estão as diferenças; o efeito de cada ação precisa ser medido com teste A/B.</p>
     </div>
     <div>
       <ol class="lista-recomendacao">
@@ -537,8 +546,8 @@ $recomendacoes
         <div><dt>Licença</dt><dd><a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Atribuição 4.0 (CC BY 4.0)</a>, conforme a página do conjunto na UCI.</dd></div>
         <div><dt>Período</dt><dd>$sessoes sessões de uma loja online ao longo de 1 ano, cada uma de um usuário diferente. A base tem $meses meses: não traz $meses_faltando, e o ano não é informado. $linhas_duplicadas linhas são idênticas a outra e ficaram, porque cada linha é uma sessão.</dd></div>
         <div><dt>Faixas</dt><dd>Page value: faixa zero e quartis das sessões com valor maior que zero. Bounce e saída: quartis da base toda, com valores iguais na mesma faixa; os rótulos dizem "até" e "acima de" o limite de cada uma. Páginas de produto: faixas fixas.</dd></div>
-        <div><dt>Teste</dt><dd>Qui-quadrado 2x2 e intervalo de confiança de 95% da diferença de proporções (aproximação normal), calculados com numpy.</dd></div>
-        <div><dt>Cuidados</dt><dd>Page value só existe porque houve compras no site: ele mostra por onde a sessão passou, e ter valor alto anda junto com comprar. Fontes de tráfego, região e navegador vêm só como códigos. Os números mostram associação, não causa.</dd></div>
+        <div><dt>Teste</dt><dd>Qui-quadrado 2x2 e intervalo de confiança de 95% da diferença de proporções (aproximação normal); intervalo de Wilson para as taxas com e sem page value; Mantel-Haenszel por mês para o novo contra o recorrente. Tudo calculado com numpy.</dd></div>
+        <div><dt>Cuidados</dt><dd>Page value só existe porque houve compras no site: ele mostra por onde a sessão passou, e ter valor alto anda junto com comprar. Fontes de tráfego, região e navegador vêm só como códigos. Nenhum número aqui mede o efeito de uma mudança na loja.</dd></div>
       </dl>
       <div class="acoes">
         <a class="botao botao-principal" href="https://github.com/CarvalhoO3/conversao-loja-online">Ver o código no GitHub</a>
@@ -765,7 +774,7 @@ $recomendacoes
     { cor: "var(--cobalto)", texto: "acima da média geral" },
     { cor: "var(--abaixo)", texto: "abaixo da média geral" },
     { cor: "var(--marca-texto)", texto: "mês escolhido" },
-    { cor: "repeating-linear-gradient(135deg, #7D8696 0 3px, #A9B0BC 3px 5px)", texto: "menos de 30 sessões" },
+    { cor: "repeating-linear-gradient(135deg, #9A9385 0 3px, #C4BDAF 3px 5px)", texto: "menos de 30 sessões" },
     { classe: "tracejado", texto: "média geral: " + pct(G.taxa) }
   ]);
   selMes.addEventListener("change", function () { filtro.mes = +selMes.value; desenharFerramenta(); });
