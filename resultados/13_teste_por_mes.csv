@@ -1,2 +1,2 @@
-﻿meses_usados,razao_chances_bruta,razao_chances_mh,ic95_min,ic95_max,qui_quadrado_cmh,p_valor,meses_novo_maior
-10,2.05,1.94,1.71,2.2,112.5,2.7398297812229375e-26,9
+﻿meses_usados,razao_chances_bruta,razao_chances_mh,ic95_min,ic95_max,qui_quadrado_cmh,p_valor,meses_novo_maior,breslow_day_tarone,breslow_day_gl,breslow_day_p_valor,meses_100_sessoes,rc_mes_min,rc_mes_min_nome,rc_mes_max,rc_mes_max_nome
+10,2.05,1.94,1.71,2.2,112.5,2.7398297812229375e-26,9,45.3,9,8.194980956542595e-07,6,1.13,out,3.81,mai

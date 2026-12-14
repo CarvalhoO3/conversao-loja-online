@@ -447,7 +447,7 @@ th.num .th-texto { text-align: right; }
       <h2 id="s3">O visitante novo compra mais que o recorrente?</h2>
       <p class="resposta">Sim. O novo converte <strong>24,9%</strong> e o recorrente 13,9%: 11,0 pontos a mais, com intervalo de confiança de 95% de 8,8 a 13,1 pontos.</p>
       <p class="apoio">Qui-quadrado de 134,7 com 1 grau de liberdade (p-valor menor que 0,001). O recorrente vê em média 34,1 páginas de produto, contra 18,1 do novo: navega mais e compra menos.</p>
-      <p class="apoio">Como o novo podia estar concentrado nos meses bons, refiz a comparação dentro de cada mês (Mantel-Haenszel, 10 meses). A razão de chances do novo ficou em <strong>1,94</strong> (intervalo de 95%: 1,71 a 2,20), perto da bruta de 2,05, e o novo converte mais em 9 dos 10 meses. A fonte de tráfego segue sem controle.</p>
+      <p class="apoio">Como o novo podia estar concentrado nos meses bons, refiz a comparação dentro de cada mês (Mantel-Haenszel, 10 meses). A razão de chances do novo ficou em <strong>1,94</strong> (intervalo de 95%: 1,71 a 2,20), perto da bruta de 2,05, e o novo converte mais em 9 dos 10 meses. O tamanho da diferença muda de mês para mês (Breslow-Day: 45,3, p-valor menor que 0,001): nos 6 meses com 100 sessões ou mais de cada tipo, a razão de chances vai de 1,13 em outubro a 3,81 em maio. A fonte de tráfego segue sem controle.</p>
     </div>
     <div class="painel">
       <p class="painel-titulo">Diferença de conversão, novo menos recorrente<span>Ponto laranja: diferença observada. Faixa verde: intervalo de confiança de 95%. A linha tracejada é o zero (sem diferença).</span></p>
@@ -549,7 +549,7 @@ th.num .th-texto { text-align: right; }
         <div><dt>Licença</dt><dd><a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Atribuição 4.0 (CC BY 4.0)</a>, conforme a página do conjunto na UCI.</dd></div>
         <div><dt>Período</dt><dd>12.330 sessões de uma loja online ao longo de 1 ano, cada uma de um usuário diferente. A base tem 10 meses: não traz janeiro nem abril, e o ano não é informado. 125 linhas são idênticas a outra e ficaram, porque cada linha é uma sessão.</dd></div>
         <div><dt>Faixas</dt><dd>Page value: faixa zero e quartis das sessões com valor maior que zero. Bounce e saída: quartis da base toda, com valores iguais na mesma faixa; os rótulos dizem "até" e "acima de" o limite de cada uma. Páginas de produto: faixas fixas.</dd></div>
-        <div><dt>Teste</dt><dd>Qui-quadrado 2x2 e intervalo de confiança de 95% da diferença de proporções (aproximação normal); intervalo de Wilson para as taxas com e sem page value; Mantel-Haenszel por mês para o novo contra o recorrente. Tudo calculado com numpy.</dd></div>
+        <div><dt>Teste</dt><dd>Qui-quadrado 2x2 e intervalo de confiança de 95% da diferença de proporções (aproximação normal); intervalo de Wilson para as taxas com e sem page value; Mantel-Haenszel por mês para o novo contra o recorrente, com o teste de Breslow-Day (correção de Tarone) para ver se a razão de chances muda entre os meses. Tudo calculado com numpy.</dd></div>
         <div><dt>Cuidados</dt><dd>Page value só existe porque houve compras no site: ele mostra por onde a sessão passou, e ter valor alto anda junto com comprar. Fontes de tráfego, região e navegador vêm só como códigos. Nenhum número aqui mede o efeito de uma mudança na loja.</dd></div>
       </dl>
       <div class="acoes">

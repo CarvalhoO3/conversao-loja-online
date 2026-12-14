@@ -89,7 +89,15 @@
     "qui2_cmh": "112,5",
     "p_valor_cmh": "menor que 0,001",
     "mh_meses": "10",
-    "mh_meses_novo_maior": "9"
+    "mh_meses_novo_maior": "9",
+    "bd_qui2": "45,3",
+    "bd_gl": "9",
+    "bd_p_valor": "menor que 0,001",
+    "rc_meses_grandes": "6",
+    "rc_mes_min": "1,13",
+    "rc_mes_min_nome": "outubro",
+    "rc_mes_max": "3,81",
+    "rc_mes_max_nome": "maio"
   },
   "conclusoes": [
     "Conversão geral: das 12.330 sessões, 1.908 terminaram em compra, uma taxa de 15,5%. A base cobre 10 meses (não tem janeiro nem abril).",

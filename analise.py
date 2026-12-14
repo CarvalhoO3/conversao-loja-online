@@ -252,10 +252,43 @@ def intervalos_page_value(pv):
     return tabela.set_index("grupo")
 
 
+def qui2_cauda(x, gl):
+    """P(qui-quadrado com gl graus de liberdade > x), pela função gama incompleta
+    regularizada (série quando x é pequeno, fração contínua quando é grande)."""
+    s, z = gl / 2, x / 2
+    if z <= 0:
+        return 1.0
+    log_frente = s * math.log(z) - z - math.lgamma(s)
+    if z < s + 1:
+        termo = soma = 1 / s
+        k = s
+        while abs(termo) > abs(soma) * 1e-15:
+            k += 1
+            termo *= z / k
+            soma += termo
+        return 1 - soma * math.exp(log_frente)
+    b, c, d = z + 1 - s, 1e300, 1 / (z + 1 - s)
+    h = d
+    for i in range(1, 500):
+        an = -i * (i - s)
+        b += 2
+        d = an * d + b
+        d = 1e-300 if abs(d) < 1e-300 else d
+        c = b + an / c
+        c = 1e-300 if abs(c) < 1e-300 else c
+        d = 1 / d
+        h *= d * c
+        if abs(d * c - 1) < 1e-15:
+            break
+    return math.exp(log_frente) * h
+
+
 def teste_por_mes(por_mes):
     """Novo x recorrente controlando o mês: razão de chances de Mantel-Haenszel,
     IC 95% de Robins-Breslow-Greenland e qui-quadrado de Cochran-Mantel-Haenszel
-    (sem correção de continuidade). Meses sem um dos dois tipos não entram."""
+    (sem correção de continuidade). Meses sem um dos dois tipos não entram.
+    Também testa se a razão de chances muda de um mês para outro (Breslow-Day)
+    e grava a razão de chances de cada mês em 14_razao_chances_por_mes.csv."""
     m = por_mes[(por_mes["novo_sessoes"] > 0) & (por_mes["rec_sessoes"] > 0)]
     a = m["novo_compras"].to_numpy(dtype=float)
     b = m["novo_sessoes"].to_numpy(dtype=float) - a
@@ -274,6 +307,28 @@ def teste_por_mes(por_mes):
     variancia = n1 * n0 * m1 * m0 / (n ** 2 * (n - 1))
     qui2 = float((a - esperado).sum() ** 2 / variancia.sum())
     bruta = (a.sum() * d.sum()) / (b.sum() * c.sum())
+    # Breslow-Day com a correção de Tarone: a razão de chances é a mesma em todos os meses?
+    # Para cada mês, acha o número de compras do novo que daria a razão comum (raiz da
+    # equação do 2º grau dentro dos limites da tabela) e compara com o observado.
+    esperado_bd, var_bd = [], []
+    for ai, n1i, n0i, m1i in zip(a, n1, n0, m1):
+        k2, k1, k0 = 1 - razao, n0i - m1i + razao * (n1i + m1i), -razao * n1i * m1i
+        raizes = [(-k1 + sinal * math.sqrt(k1 * k1 - 4 * k2 * k0)) / (2 * k2) for sinal in (1, -1)]
+        x = next(v for v in raizes if max(0, m1i - n0i) - 1e-9 <= v <= min(n1i, m1i) + 1e-9)
+        esperado_bd.append(x)
+        var_bd.append(1 / (1 / x + 1 / (n1i - x) + 1 / (m1i - x) + 1 / (n0i - m1i + x)))
+    esperado_bd, var_bd = np.array(esperado_bd), np.array(var_bd)
+    bd = float(((a - esperado_bd) ** 2 / var_bd).sum() - (a - esperado_bd).sum() ** 2 / var_bd.sum())
+    gl_bd = len(m) - 1
+    # razão de chances de cada mês (vazia quando uma das quatro contagens é zero)
+    por_mes_rc = m[["mes", "mes_nome", "novo_sessoes", "rec_sessoes"]].copy()
+    com_zero = (a == 0) | (b == 0) | (c == 0) | (d == 0)
+    por_mes_rc["razao_chances"] = np.where(com_zero, np.nan,
+                                           np.round(a * d / np.where(com_zero, 1, b * c), 2))
+    por_mes_rc.to_csv(RESULTADOS / "14_razao_chances_por_mes.csv", index=False, encoding="utf-8-sig")
+    grandes = por_mes_rc[(por_mes_rc["novo_sessoes"] >= 100) & (por_mes_rc["rec_sessoes"] >= 100)]
+    rc_min, rc_max = grandes.loc[grandes["razao_chances"].idxmin()], grandes.loc[grandes["razao_chances"].idxmax()]
+    print(f"\nRazão de chances por mês\n{por_mes_rc.to_string(index=False)}")
     tabela = pd.DataFrame([{
         "meses_usados": len(m),
         "razao_chances_bruta": round(bruta, 2),
@@ -283,6 +338,14 @@ def teste_por_mes(por_mes):
         "qui_quadrado_cmh": round(qui2, 1),
         "p_valor": math.erfc(math.sqrt(qui2 / 2)),
         "meses_novo_maior": int((m["taxa_novo"] > m["taxa_rec"]).sum()),
+        "breslow_day_tarone": round(bd, 1),
+        "breslow_day_gl": gl_bd,
+        "breslow_day_p_valor": qui2_cauda(bd, gl_bd),
+        "meses_100_sessoes": len(grandes),
+        "rc_mes_min": rc_min["razao_chances"],
+        "rc_mes_min_nome": rc_min["mes_nome"],
+        "rc_mes_max": rc_max["razao_chances"],
+        "rc_mes_max_nome": rc_max["mes_nome"],
     }])
     tabela.to_csv(RESULTADOS / "13_teste_por_mes.csv", index=False, encoding="utf-8-sig")
     print(f"\nNovo x recorrente dentro do mês (Mantel-Haenszel)\n{tabela.to_string(index=False)}")
@@ -444,6 +507,7 @@ def calcular_numeros(r, teste, duplicadas, ic_pv, mh):
         ic_lado, resposta_vis = "passa pelo zero: a diferença pode ser acaso", "Não dá para dizer."
     # o texto diz que o novo continua à frente dentro do mês: o script confere antes de escrever
     assert mh["ic95_min"] > 1, "dentro do mês o novo deixou de converter mais"
+    assert mh["rc_mes_min"] > 1, "em algum mês grande o novo deixou de converter mais"
     # as taxas do texto (consulta 00) e as dos intervalos (consulta 06) vêm de contas diferentes
     assert abs(ic_pv.loc["Sem page value", "taxa_pct"] - g["taxa_sem_page_value"]) <= 0.05
     assert abs(ic_pv.loc["Com page value", "taxa_pct"] - g["taxa_com_page_value"]) <= 0.05
@@ -525,6 +589,14 @@ def calcular_numeros(r, teste, duplicadas, ic_pv, mh):
         "p_valor_cmh": "menor que 0,001" if mh["p_valor"] < 0.001 else br(mh["p_valor"], 3),
         "mh_meses": inteiro(mh["meses_usados"]),
         "mh_meses_novo_maior": inteiro(mh["meses_novo_maior"]),
+        "bd_qui2": br(mh["breslow_day_tarone"]),
+        "bd_gl": inteiro(mh["breslow_day_gl"]),
+        "bd_p_valor": "menor que 0,001" if mh["breslow_day_p_valor"] < 0.001 else br(mh["breslow_day_p_valor"], 3),
+        "rc_meses_grandes": inteiro(mh["meses_100_sessoes"]),
+        "rc_mes_min": br(mh["rc_mes_min"], 2),
+        "rc_mes_min_nome": MESES_LONGO[MESES.index(mh["rc_mes_min_nome"])],
+        "rc_mes_max": br(mh["rc_mes_max"], 2),
+        "rc_mes_max_nome": MESES_LONGO[MESES.index(mh["rc_mes_max_nome"])],
     }
 
     conclusoes = [
